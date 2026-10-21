@@ -16,7 +16,8 @@ initialStuff() {
 
     if [ "${container_mode}" = "http" ]; then
         echo "Building frontend assets ..."
-        bun run build
+        # bun 1.4 no longer executes shebang'd .bin shims via env node; run vite through bun directly
+        bun node_modules/vite/bin/vite.js build
     fi
 
     php artisan optimize;
