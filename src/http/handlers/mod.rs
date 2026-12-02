@@ -5,4 +5,7 @@ pub mod donations;
 pub mod inventory;
 pub mod pages;
 pub mod todoticket_calculations;
+pub mod user_auth;
+pub mod user_settings;
+pub mod user_teams;
 pub mod welcome;

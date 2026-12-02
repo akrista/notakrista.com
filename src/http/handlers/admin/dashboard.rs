@@ -7,7 +7,6 @@ use crate::models::{
 };
 use crate::services::budget::{decimal_to_f64, monthly_summary};
 
-#[laravel::auth::page(home)]
 pub async fn show() -> laravel::Result<Page> {
     let today = laravel::time::today();
     let ym = laravel::now().format("%Y-%m");

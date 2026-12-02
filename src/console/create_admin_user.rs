@@ -61,8 +61,11 @@ pub async fn create_admin_user(
         }
     }
 
+    let mut user = user;
     let slug = format!("{normalized_username}-team");
-    if Team::query().filter(Team::slug.eq(&slug)).first().await?.is_none() {
+    let team = if let Some(existing_team) = Team::query().filter(Team::slug.eq(&slug)).first().await? {
+        existing_team
+    } else {
         let team = create!(Team {
             name: format!("{name}'s Team"),
             slug: slug,
@@ -74,6 +77,14 @@ pub async fn create_admin_user(
             team_id: team.id,
             user_id: user.id,
             role: "owner".to_string(),
+        })
+        .await?;
+        team
+    };
+
+    if user.current_team_id.is_none() {
+        update!(user {
+            current_team_id: Some(team.id),
         })
         .await?;
     }

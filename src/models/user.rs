@@ -1,12 +1,13 @@
-use laravel::auth::{Authenticatable, RememberToken, policy};
+use laravel::auth::{Authenticatable, MustVerifyEmail, RememberToken, policy};
 use laravel::crypt::Encrypted;
 use laravel::hash::PasswordHash;
+use laravel::mail::Address;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 use serde::Serialize;
 
 #[model]
-#[derive(Authenticatable)]
+#[derive(Authenticatable, MustVerifyEmail)]
 pub struct User {
     pub id: i64,
     pub name: String,
@@ -17,6 +18,7 @@ pub struct User {
     pub avatar_url: Option<String>,
     #[default]
     pub is_admin: bool,
+    pub current_team_id: Option<i64>,
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
     pub password: PasswordHash,
@@ -36,12 +38,22 @@ pub struct User {
 pub struct SharedAuthUser {
     pub id: i64,
     pub name: String,
+    pub initials: String,
     pub username: Option<String>,
     pub firstname: Option<String>,
     pub lastname: Option<String>,
     pub email: String,
+    pub avatar_url: Option<String>,
     pub is_admin: bool,
+    pub email_verified: bool,
     pub has_two_factor: bool,
+    pub current_team_id: Option<i64>,
+}
+
+impl From<&User> for Address {
+    fn from(user: &User) -> Self {
+        Address::new(&user.email).with_name(user.display_name())
+    }
 }
 
 impl User {
@@ -65,16 +77,39 @@ impl User {
         self.email.clone()
     }
 
+    pub fn initials(&self) -> String {
+        let display = self.display_name();
+        let chars: String = display
+            .split_whitespace()
+            .filter_map(|part| part.chars().next())
+            .take(2)
+            .map(|c| c.to_ascii_uppercase())
+            .collect();
+        if chars.is_empty() {
+            self.email
+                .chars()
+                .next()
+                .map(|c| c.to_ascii_uppercase().to_string())
+                .unwrap_or_else(|| "U".to_string())
+        } else {
+            chars
+        }
+    }
+
     pub fn to_shared(&self) -> SharedAuthUser {
         SharedAuthUser {
             id: self.id,
             name: self.display_name(),
+            initials: self.initials(),
             username: self.username.clone(),
             firstname: self.firstname.clone(),
             lastname: self.lastname.clone(),
             email: self.email.clone(),
+            avatar_url: self.avatar_url.clone(),
             is_admin: self.is_admin,
+            email_verified: self.email_verified_at.is_some(),
             has_two_factor: self.has_confirmed_two_factor(),
+            current_team_id: self.current_team_id,
         }
     }
 }

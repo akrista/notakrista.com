@@ -10,7 +10,11 @@ async fn guests_are_redirected_to_admin_login_and_non_admins_receive_forbidden(
 ) -> laravel::Result<()> {
     app.get("/admin").await.assert_redirect_to("/admin/login");
     app.get("/admin/budget").await.assert_redirect_to("/admin/login");
-    app.get("/login").await.assert_redirect_to("/admin/login");
+    app.get("/login")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("auth/Login");
 
     let regular_user = User::factory().create().await?;
     app.get("/admin").acting_as(&regular_user).await.assert_status(403);

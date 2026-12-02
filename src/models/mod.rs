@@ -25,7 +25,7 @@ pub use locale::Locale;
 pub use mtg_card::MtgCard;
 pub use role::{Role, RoleUser};
 pub use schedule::{BillCadence, Schedule};
-pub use team::{Team, TeamUser};
+pub use team::{Team, TeamInvitation, TeamRole, TeamUser};
 pub use transaction::{Transaction, TransactionDirection};
 pub use transaction_category::TransactionCategory;
 pub use user::{AdminPolicy, SharedAuthUser, User, UserFactory};

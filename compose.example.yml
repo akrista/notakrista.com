@@ -81,3 +81,20 @@ services:
             start_period: 10s
             <<: *default-healthcheck
         stop_grace_period: 25s
+
+    queue:
+        <<: *base
+        container_name: notakrista-rust-queue
+        depends_on:
+            app:
+                condition: service_healthy
+        environment:
+            <<: *base-env
+            CONTAINER_MODE: queue
+        networks:
+            - database
+        healthcheck:
+            test: ['CMD-SHELL', "tr '\\0' ' ' < /proc/1/cmdline | grep -q 'queue:work'"]
+            start_period: 10s
+            <<: *default-healthcheck
+        stop_grace_period: 25s

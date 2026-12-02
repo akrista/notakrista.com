@@ -3,15 +3,19 @@ import { createInertiaApp, router } from '@inertiajs/react';
 
 import AdminLayout from './layouts/AdminLayout';
 import GuestLayout from './layouts/GuestLayout';
+import UserAppLayout from './layouts/UserAppLayout';
 
 void createInertiaApp({
     serverHead: true,
     layout: (name) => {
-        if (name === 'Error' || name.startsWith('admin/auth/')) {
+        if (name === 'Error' || name.startsWith('admin/auth/') || name.startsWith('auth/')) {
             return undefined;
         }
         if (name.startsWith('admin/')) {
             return AdminLayout;
+        }
+        if (name.startsWith('user/') || name.startsWith('settings/')) {
+            return UserAppLayout;
         }
         return GuestLayout;
     },

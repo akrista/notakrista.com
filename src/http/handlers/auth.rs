@@ -33,11 +33,6 @@ pub struct TwoFactorChallengeForm {
     pub code: String,
 }
 
-pub async fn redirect_to_admin_login() -> Redirect {
-    Redirect::to("/admin/login")
-}
-
-#[laravel::auth::page(login)]
 pub async fn show_login() -> Page {
     inertia::render("admin/auth/Login", props! {})
 }
@@ -176,7 +171,7 @@ pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redir
     Ok(Redirect::to("/admin/login").with("status", "Signed out of nk. studio."))
 }
 
-fn verify_argon2_hash(plain_password: &str, phc_hash: &str) -> bool {
+pub(crate) fn verify_argon2_hash(plain_password: &str, phc_hash: &str) -> bool {
     let Ok(parsed) = Argon2PasswordHash::new(phc_hash) else {
         return false;
     };
