@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
+import { FLUX_INPUT_CLASS, FLUX_PRIMARY_BTN_CLASS, PasswordInput } from '../../components/FluxPrimitives';
 import AuthCardLayout from '../../layouts/AuthCardLayout';
 
 interface ResetPasswordProps {
@@ -25,12 +26,12 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
         <AuthCardLayout
             title="Reset password"
             heading="Reset password"
-            description="Please enter your new password below."
+            description="Please enter your new password below"
         >
-            <form onSubmit={submit} className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="email" className="font-mono text-xs uppercase text-[var(--muted)]">
-                        Email address
+            <form onSubmit={submit} className="flex flex-col gap-6">
+                <div className="grid gap-2">
+                    <label htmlFor="email" className="text-sm font-medium text-[var(--ink)]">
+                        Email
                     </label>
                     <input
                         id="email"
@@ -39,48 +40,42 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         autoComplete="email"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                        className={FLUX_INPUT_CLASS}
                     />
-                    {errors.email && <span className="font-mono text-xs text-[var(--red)]">{errors.email}</span>}
+                    {errors.email && <p className="text-sm text-[var(--red)]">{errors.email}</p>}
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="password" className="font-mono text-xs uppercase text-[var(--muted)]">
-                        New password
+                <div className="grid gap-2">
+                    <label htmlFor="password" className="text-sm font-medium text-[var(--ink)]">
+                        Password
                     </label>
-                    <input
+                    <PasswordInput
                         id="password"
-                        type="password"
                         required
                         autoFocus
                         autoComplete="new-password"
+                        placeholder="Password"
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                        error={errors.password}
                     />
-                    {errors.password && <span className="font-mono text-xs text-[var(--red)]">{errors.password}</span>}
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="password_confirmation" className="font-mono text-xs uppercase text-[var(--muted)]">
-                        Confirm new password
+                <div className="grid gap-2">
+                    <label htmlFor="password_confirmation" className="text-sm font-medium text-[var(--ink)]">
+                        Confirm password
                     </label>
-                    <input
+                    <PasswordInput
                         id="password_confirmation"
-                        type="password"
                         required
                         autoComplete="new-password"
+                        placeholder="Confirm password"
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
                     />
                 </div>
 
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="focus-ring-signature mt-1 rounded-md bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
+                <button type="submit" disabled={processing} className={`${FLUX_PRIMARY_BTN_CLASS} w-full`}>
                     {processing ? 'Resetting...' : 'Reset password'}
                 </button>
             </form>

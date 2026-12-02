@@ -19,44 +19,46 @@ export default function SettingsLayout({ children, heading, subheading }: Settin
     const currentPath = page.url.split('?')[0];
 
     return (
-        <div className="flex flex-col gap-6">
-            <div className="border-b border-[var(--border)] pb-4">
-                <h1 className="text-xl font-bold tracking-tight text-[var(--ink)]">Settings</h1>
-                <p className="mt-1 font-mono text-xs text-[var(--muted)]">
-                    Manage your profile, security, teams, and appearance preferences.
-                </p>
+        <div className="w-full font-sans">
+            <div className="relative mb-6 w-full">
+                <h1 className="text-2xl font-medium tracking-tight text-[var(--ink)]">Settings</h1>
+                <p className="mt-1 mb-6 text-base text-[var(--muted)]">Manage your profile and account settings</p>
+                <div className="border-b border-[var(--border)]/60" />
             </div>
 
-            <div className="flex flex-col gap-8 md:flex-row">
-                <nav className="flex shrink-0 flex-row flex-wrap gap-1 md:w-52 md:flex-col">
-                    {SETTINGS_NAV.map((item) => {
-                        const active =
-                            item.href === '/settings/teams'
-                                ? currentPath === '/settings/teams' || currentPath.startsWith('/settings/teams/')
-                                : currentPath === item.href;
+            <div className="flex items-start max-md:flex-col">
+                <div className="me-10 w-full pb-4 md:w-[220px]">
+                    <nav className="flex flex-col gap-0.5">
+                        {SETTINGS_NAV.map((item) => {
+                            const active =
+                                item.href === '/settings/teams'
+                                    ? currentPath === '/settings/teams' || currentPath.startsWith('/settings/teams/')
+                                    : currentPath === item.href;
 
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className={`focus-ring-signature rounded-md px-3 py-2 font-mono text-xs transition-colors ${
-                                    active
-                                        ? 'border border-[var(--primary)] bg-[var(--surface)] font-semibold text-[var(--primary)]'
-                                        : 'border border-transparent text-[var(--ink)] hover:bg-[var(--surface)]'
-                                }`}
-                            >
-                                {item.label}
-                            </Link>
-                        );
-                    })}
-                </nav>
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    className={`focus-ring-signature flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors ${
+                                        active
+                                            ? 'bg-black/[4%] text-[var(--primary)] dark:bg-white/[7%]'
+                                            : 'text-[var(--ink)]/80 hover:bg-black/[4%] hover:text-[var(--ink)] dark:hover:bg-white/[7%]'
+                                    }`}
+                                >
+                                    {item.label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                </div>
 
-                <div className="flex min-w-0 max-w-2xl flex-1 flex-col gap-6">
-                    <div className="flex flex-col gap-1">
-                        <h2 className="text-base font-semibold text-[var(--ink)]">{heading}</h2>
-                        <p className="font-mono text-xs text-[var(--muted)]">{subheading}</p>
-                    </div>
-                    {children}
+                <div className="mb-6 w-full border-b border-[var(--border)]/60 md:hidden" />
+
+                <div className="flex-1 self-stretch max-md:pt-2">
+                    <h2 className="text-lg font-medium text-[var(--ink)]">{heading}</h2>
+                    <p className="mt-1 text-sm text-[var(--muted)]">{subheading}</p>
+
+                    <div className="mt-5 w-full max-w-lg">{children}</div>
                 </div>
             </div>
         </div>

@@ -1,6 +1,7 @@
-import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
+import { FLUX_PRIMARY_BTN_CLASS } from '../../components/FluxPrimitives';
 import AuthCardLayout from '../../layouts/AuthCardLayout';
 
 export default function VerifyEmail() {
@@ -13,44 +14,34 @@ export default function VerifyEmail() {
     };
 
     return (
-        <AuthCardLayout
-            title="Verify email"
-            heading="Verify your email address"
-            description="Please verify your email address by clicking on the link we just emailed to you."
-            footer={
-                <div className="flex items-center justify-center gap-4">
-                    <Link href="/settings/profile" className="text-[var(--primary)] hover:underline">
-                        Edit profile
-                    </Link>
-                    <span>·</span>
+        <AuthCardLayout title="Email verification">
+            <div className="flex flex-col gap-6">
+                <p className="text-center text-sm text-[var(--ink)]">
+                    Please verify your email address by clicking on the link we just emailed to you.
+                </p>
+
+                {props.status === 'verification-link-sent' && (
+                    <p role="status" className="text-center text-sm font-medium text-[var(--accent)]">
+                        A new verification link has been sent to the email address you provided during registration.
+                    </p>
+                )}
+
+                <div className="flex flex-col items-center justify-between space-y-3">
+                    <form onSubmit={resend} className="w-full">
+                        <button type="submit" disabled={processing} className={`${FLUX_PRIMARY_BTN_CLASS} w-full`}>
+                            {processing ? 'Sending...' : 'Resend verification email'}
+                        </button>
+                    </form>
+
                     <button
                         type="button"
                         onClick={() => router.post('/logout')}
-                        className="text-[var(--red)] hover:underline"
+                        className="cursor-pointer text-sm text-[var(--muted)] hover:text-[var(--ink)]"
                     >
                         Log out
                     </button>
                 </div>
-            }
-        >
-            {props.status === 'verification-link-sent' && (
-                <div
-                    role="status"
-                    className="rounded border border-[var(--accent)] bg-[color-mix(in_oklch,var(--accent)_14%,transparent)] px-3 py-2 font-mono text-xs text-[var(--accent)]"
-                >
-                    A new verification link has been sent to the email address you provided during registration.
-                </div>
-            )}
-
-            <form onSubmit={resend} className="flex flex-col gap-3">
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="focus-ring-signature rounded-md bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
-                    {processing ? 'Sending...' : 'Resend verification email'}
-                </button>
-            </form>
+            </div>
         </AuthCardLayout>
     );
 }

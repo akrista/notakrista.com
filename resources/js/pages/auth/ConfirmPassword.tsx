@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
+import { FLUX_PRIMARY_BTN_CLASS, PasswordInput } from '../../components/FluxPrimitives';
 import AuthCardLayout from '../../layouts/AuthCardLayout';
 
 export default function ConfirmPassword() {
@@ -16,32 +17,27 @@ export default function ConfirmPassword() {
     return (
         <AuthCardLayout
             title="Confirm password"
-            heading="Confirm your password"
+            heading="Confirm password"
             description="This is a secure area of the application. Please confirm your password before continuing."
         >
-            <form onSubmit={submit} className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="password" className="font-mono text-xs uppercase text-[var(--muted)]">
+            <form onSubmit={submit} className="flex flex-col gap-6">
+                <div className="grid gap-2">
+                    <label htmlFor="password" className="text-sm font-medium text-[var(--ink)]">
                         Password
                     </label>
-                    <input
+                    <PasswordInput
                         id="password"
-                        type="password"
                         required
                         autoFocus
                         autoComplete="current-password"
+                        placeholder="Password"
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                        error={errors.password}
                     />
-                    {errors.password && <span className="font-mono text-xs text-[var(--red)]">{errors.password}</span>}
                 </div>
 
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="focus-ring-signature mt-1 rounded-md bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
+                <button type="submit" disabled={processing} className={`${FLUX_PRIMARY_BTN_CLASS} w-full`}>
                     {processing ? 'Confirming...' : 'Confirm'}
                 </button>
             </form>

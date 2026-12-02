@@ -94,6 +94,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
         const useLight = theme === 'light' || (theme === 'system' && prefersLight);
         document.documentElement.classList.toggle('light', useLight);
+        document.documentElement.classList.toggle('dark', !useLight);
     }, [theme]);
 
     const cycleTheme = () => {

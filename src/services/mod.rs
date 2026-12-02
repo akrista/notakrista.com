@@ -2,6 +2,7 @@ pub mod alecaframe_import;
 pub mod alecaframe_parser;
 pub mod budget;
 pub mod scryfall;
+pub mod smtp_transport;
 pub mod teams;
 pub mod todoticket_calculator;
 pub mod totp;

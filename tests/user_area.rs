@@ -292,3 +292,107 @@ async fn password_confirmation_gate_and_password_reset_flow_work(
 
     Ok(())
 }
+
+#[laravel::test]
+async fn api_user_expired_invitation_pruning_legacy_redirects_and_smtp_qr_helpers_work(
+    app: Application,
+) -> laravel::Result<()> {
+    use app::config::services::SmtpConfig;
+    use app::console::prune_expired_team_invitations;
+    use app::services::smtp_transport::SmtpMailer;
+    use app::services::totp::{build_otpauth_uri, build_qr_svg};
+    use laravel::time::{Dates, ToSpan};
+
+    // GET /api/user returns 401 for guests and 200 JSON for authenticated users
+    app.get("/api/user").await.assert_status(401);
+
+    let admin = create!(User::factory().admin() {
+        username: Some("apiadmin".to_string()),
+        email: "apiadmin@example.com".to_string(),
+    })
+    .await?;
+
+    app.get("/api/user")
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_json_path("email", "apiadmin@example.com");
+
+    // Legacy Filament tenant-prefixed URLs redirect permanently to flat /admin/* routes
+    app.get("/admin/new")
+        .acting_as(&admin)
+        .await
+        .assert_status(301)
+        .assert_header("location", "/settings/teams");
+    app.get("/admin/admin-team")
+        .acting_as(&admin)
+        .await
+        .assert_status(301)
+        .assert_header("location", "/admin");
+    app.get("/admin/admin-team/budget-page")
+        .acting_as(&admin)
+        .await
+        .assert_status(301)
+        .assert_header("location", "/admin/budget");
+    app.get("/admin/admin-team/warframe-accounts")
+        .acting_as(&admin)
+        .await
+        .assert_status(301)
+        .assert_header("location", "/admin/warframe");
+    app.get("/admin/admin-team/transactions/create")
+        .acting_as(&admin)
+        .await
+        .assert_status(301)
+        .assert_header("location", "/admin/transactions");
+
+    // Daily cron prunes expired invitations while preserving active ones
+    let team = create!(Team {
+        name: "Cron Team".to_string(),
+        slug: "cron-team".to_string(),
+        owner_id: Some(admin.id),
+        is_personal: false,
+    })
+    .await?;
+
+    create!(TeamInvitation {
+        code: laravel::str::random(64),
+        team_id: team.id,
+        email: "old@example.com".to_string(),
+        role: "member".to_string(),
+        invited_by: admin.id,
+        expires_at: Some(laravel::now().minus(1.days()).timestamp()),
+    })
+    .await?;
+
+    create!(TeamInvitation {
+        code: laravel::str::random(64),
+        team_id: team.id,
+        email: "fresh@example.com".to_string(),
+        role: "member".to_string(),
+        invited_by: admin.id,
+        expires_at: Some(laravel::now().plus(2.days()).timestamp()),
+    })
+    .await?;
+
+    let pruned = prune_expired_team_invitations().await?;
+    assert_eq!(pruned, 1);
+    assert_eq!(TeamInvitation::query().count().await?, 1);
+
+    // SMTP transport builder & TOTP QR SVG builder validate cleanly
+    let smtp_cfg = SmtpConfig {
+        scheme: Some("smtp".to_string()),
+        url: None,
+        host: Some("smtp.example.com".to_string()),
+        port: Some(587),
+        username: Some("mailer".to_string()),
+        password: Some("secret".to_string()),
+        ehlo_domain: Some("notakrista.com".to_string()),
+    };
+    assert!(SmtpMailer::from_config(&smtp_cfg).is_ok());
+
+    let uri = build_otpauth_uri("notakrista.com", "apiadmin@example.com", "JBSWY3DPEHPK3PXP");
+    let svg = build_qr_svg(&uri).expect("qr svg");
+    assert!(svg.contains("<svg"));
+
+    Ok(())
+}

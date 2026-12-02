@@ -7,6 +7,17 @@
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600">
+        <script>
+            (function () {
+                try {
+                    var saved = window.localStorage.getItem('theme') || 'system';
+                    var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                    var useLight = saved === 'light' || (saved === 'system' && prefersLight);
+                    document.documentElement.classList.toggle('light', useLight);
+                    document.documentElement.classList.toggle('dark', !useLight);
+                } catch (_) {}
+            })();
+        </script>
 
         {% if page.props.analytics and page.props.analytics.googleAnalyticsId %}
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ page.props.analytics.googleAnalyticsId }}"></script>

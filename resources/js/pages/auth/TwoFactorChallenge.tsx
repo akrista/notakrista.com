@@ -1,12 +1,14 @@
-import { Link, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { type FormEvent, useState } from 'react';
 
+import { FLUX_INPUT_CLASS, FLUX_PRIMARY_BTN_CLASS, OtpSixInput } from '../../components/FluxPrimitives';
 import AuthCardLayout from '../../layouts/AuthCardLayout';
 
 export default function TwoFactorChallenge() {
     const [recoveryMode, setRecoveryMode] = useState(false);
     const { data, setData, post, processing, errors } = useForm({
         code: '',
+        recovery_code: '',
     });
 
     const submit = (e: FormEvent) => {
@@ -16,7 +18,7 @@ export default function TwoFactorChallenge() {
 
     return (
         <AuthCardLayout
-            title="Two-factor challenge"
+            title="Two-factor authentication"
             heading={recoveryMode ? 'Recovery code' : 'Authentication code'}
             description={
                 recoveryMode
@@ -24,49 +26,48 @@ export default function TwoFactorChallenge() {
                     : 'Enter the authentication code provided by your authenticator application.'
             }
             footer={
-                <div className="flex items-center justify-center gap-4">
+                <div className="text-sm leading-tight">
+                    <span className="opacity-60">or you can </span>
                     <button
                         type="button"
                         onClick={() => {
                             setRecoveryMode((prev) => !prev);
                             setData('code', '');
+                            setData('recovery_code', '');
                         }}
-                        className="text-[var(--primary)] hover:underline"
+                        className="cursor-pointer font-medium text-[var(--ink)] underline underline-offset-4"
                     >
-                        {recoveryMode ? 'Use an authentication code' : 'Use a recovery code'}
+                        {recoveryMode ? 'login using an authentication code' : 'login using a recovery code'}
                     </button>
-                    <span>·</span>
-                    <Link href="/login" className="text-[var(--muted)] hover:text-[var(--primary)]">
-                        Back to login
-                    </Link>
                 </div>
             }
         >
-            <form onSubmit={submit} className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="code" className="font-mono text-xs uppercase text-[var(--muted)]">
-                        {recoveryMode ? 'Recovery Code' : '6-Digit OTP Code'}
-                    </label>
-                    <input
-                        id="code"
-                        type="text"
-                        required
-                        autoFocus
-                        autoComplete="one-time-code"
-                        placeholder={recoveryMode ? 'XXXX-XXXX' : '123456'}
-                        value={data.code}
-                        onChange={(e) => setData('code', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm tracking-widest text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
-                    />
-                    {errors.code && <span className="font-mono text-xs text-[var(--red)]">{errors.code}</span>}
-                </div>
+            <form onSubmit={submit} className="space-y-5 text-center">
+                {!recoveryMode ? (
+                    <div className="flex flex-col items-center justify-center space-y-3">
+                        <OtpSixInput value={data.code} onChange={(val) => setData('code', val)} autoFocus />
+                        {errors.code && <p className="text-sm text-[var(--red)]">{errors.code}</p>}
+                    </div>
+                ) : (
+                    <div className="space-y-2 text-left">
+                        <input
+                            type="text"
+                            name="recovery_code"
+                            required
+                            autoFocus
+                            autoComplete="one-time-code"
+                            value={data.recovery_code}
+                            onChange={(e) => setData('recovery_code', e.target.value)}
+                            className={FLUX_INPUT_CLASS}
+                        />
+                        {(errors.recovery_code || errors.code) && (
+                            <p className="text-sm text-[var(--red)]">{errors.recovery_code ?? errors.code}</p>
+                        )}
+                    </div>
+                )}
 
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="focus-ring-signature mt-1 rounded-md bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
-                    {processing ? 'Verifying...' : 'Continue'}
+                <button type="submit" disabled={processing} className={`${FLUX_PRIMARY_BTN_CLASS} w-full`}>
+                    {processing ? 'Continuing...' : 'Continue'}
                 </button>
             </form>
         </AuthCardLayout>

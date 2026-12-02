@@ -72,3 +72,33 @@ pub async fn show() -> laravel::Result<Page> {
         },
     ))
 }
+
+pub async fn redirect_new_team() -> Redirect {
+    Redirect::to("/settings/teams").permanent()
+}
+
+pub async fn redirect_legacy_tenant_root(Params(_tenant): Params<String>) -> Redirect {
+    Redirect::to("/admin").permanent()
+}
+
+pub async fn redirect_legacy_tenant_resource(
+    Params((_tenant, resource)): Params<(String, String)>,
+) -> Redirect {
+    let target = match resource.as_str() {
+        "budget-page" => "/admin/budget".to_string(),
+        "warframe-accounts" => "/admin/warframe".to_string(),
+        other => format!("/admin/{other}"),
+    };
+    Redirect::to(target).permanent()
+}
+
+pub async fn redirect_legacy_tenant_subpath(
+    Params((_tenant, resource, _record)): Params<(String, String, String)>,
+) -> Redirect {
+    let target = match resource.as_str() {
+        "budget-page" => "/admin/budget".to_string(),
+        "warframe-accounts" => "/admin/warframe".to_string(),
+        other => format!("/admin/{other}"),
+    };
+    Redirect::to(target).permanent()
+}

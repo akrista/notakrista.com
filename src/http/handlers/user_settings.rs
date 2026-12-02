@@ -8,7 +8,9 @@ use laravel::validation::invalid;
 
 use crate::http::handlers::auth::verify_argon2_hash;
 use crate::models::User;
-use crate::services::totp::{build_otpauth_uri, generate_recovery_codes, generate_totp_secret, verify_totp_code};
+use crate::services::totp::{
+    build_otpauth_uri, build_qr_svg, generate_recovery_codes, generate_totp_secret, verify_totp_code,
+};
 
 const USER_2FA_REVEALED_CODES_KEY: &str = "user_2fa_revealed_codes";
 const USER_2FA_SETUP_ACTIVE_KEY: &str = "user_2fa_setup_active";
@@ -180,6 +182,7 @@ pub async fn show_security(
     let otpauth_uri = pending_secret
         .as_deref()
         .map(|sec| build_otpauth_uri("notakrista.com", &user.email, sec));
+    let qr_code_svg = otpauth_uri.as_deref().and_then(build_qr_svg);
 
     let recovery_count = user
         .two_factor_recovery_codes
@@ -188,6 +191,14 @@ pub async fn show_security(
         .unwrap_or(0);
 
     let revealed_codes: Option<Vec<String>> = session.pull(USER_2FA_REVEALED_CODES_KEY);
+    let existing_codes: Vec<String> = if has_confirmed {
+        user.two_factor_recovery_codes
+            .as_ref()
+            .map(|c| (**c).clone())
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
 
     Ok(inertia::render(
         "settings/Security",
@@ -196,8 +207,10 @@ pub async fn show_security(
                 "enabled": has_confirmed,
                 "pendingSecret": pending_secret,
                 "otpauthUri": otpauth_uri,
+                "qrCodeSvg": qr_code_svg,
                 "recoveryCount": recovery_count,
                 "revealedRecoveryCodes": revealed_codes,
+                "recoveryCodes": existing_codes,
             }),
         },
     ))

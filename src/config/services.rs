@@ -14,3 +14,27 @@ pub struct Analytics {
     #[env("CLARITY_PROJECT_ID")]
     pub clarity_project_id: Option<String>,
 }
+
+#[derive(Debug, Clone, Section)]
+pub struct SmtpConfig {
+    #[env("MAIL_SCHEME")]
+    pub scheme: Option<String>,
+
+    #[env("MAIL_URL")]
+    pub url: Option<String>,
+
+    #[env("MAIL_HOST")]
+    pub host: Option<String>,
+
+    #[env("MAIL_PORT")]
+    pub port: Option<u16>,
+
+    #[env("MAIL_USERNAME")]
+    pub username: Option<String>,
+
+    #[env("MAIL_PASSWORD")]
+    pub password: Option<String>,
+
+    #[env("MAIL_EHLO_DOMAIN")]
+    pub ehlo_domain: Option<String>,
+}

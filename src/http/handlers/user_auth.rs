@@ -61,8 +61,10 @@ pub struct UserRegisterForm {
 #[laravel::input]
 #[validate(anyone)]
 pub struct UserTwoFactorForm {
-    #[validate(required, max_length(64))]
-    pub code: String,
+    #[validate(max_length(64))]
+    pub code: Option<String>,
+    #[validate(max_length(64))]
+    pub recovery_code: Option<String>,
 }
 
 #[laravel::input]
@@ -311,9 +313,23 @@ pub async fn verify_two_factor_challenge(
     };
 
     let now_secs = laravel::now().timestamp().as_second().max(0) as u64;
-    let submitted = input.code.trim();
+    let submitted_code = input.code.as_deref().unwrap_or("").trim();
+    let submitted_recovery = input.recovery_code.as_deref().unwrap_or("").trim();
+    let submitted = if !submitted_recovery.is_empty() {
+        submitted_recovery
+    } else {
+        submitted_code
+    };
 
-    let mut verified = verify_totp_code(secret, submitted, now_secs);
+    if submitted.is_empty() {
+        invalid!(code => "Please enter an authentication code or recovery code.");
+    }
+
+    let mut verified = if submitted_recovery.is_empty() {
+        verify_totp_code(secret, submitted, now_secs)
+    } else {
+        false
+    };
 
     if !verified && let Some(existing_codes) = user.two_factor_recovery_codes.as_ref() {
         let normalized = submitted.to_uppercase();
@@ -481,4 +497,20 @@ pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redir
     inertia.clear_history();
 
     Ok(Redirect::to("/"))
+}
+
+pub async fn api_user(request: Request) -> laravel::Result<Response> {
+    let Some(user) = request
+        .user::<User>()
+        .await?
+        .filter(|u| u.deleted_at.is_none())
+    else {
+        return Ok((
+            laravel::http::StatusCode::UNAUTHORIZED,
+            Json(serde_json::json!({ "message": "Unauthenticated." })),
+        )
+            .into_response());
+    };
+
+    Ok(Json(user.to_shared()).into_response())
 }

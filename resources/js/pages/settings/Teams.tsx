@@ -1,17 +1,28 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { type FormEvent, useState } from 'react';
 
+import {
+    EyeIcon,
+    FLUX_DANGER_BTN_CLASS,
+    FLUX_FILLED_BTN_CLASS,
+    FLUX_INPUT_CLASS,
+    FLUX_PRIMARY_BTN_CLASS,
+    FluxModal,
+    LogoutIcon,
+    PencilIcon,
+    PlusIcon,
+} from '../../components/FluxPrimitives';
 import SettingsLayout from '../../layouts/SettingsLayout';
 import { type UserTeamSummary } from '../../layouts/UserAppLayout';
-import { type PendingInvitationItem } from '../user/Dashboard';
 
 interface TeamsProps {
     teams: UserTeamSummary[];
-    pendingInvitations: PendingInvitationItem[];
 }
 
-export default function Teams({ teams, pendingInvitations }: TeamsProps) {
+export default function Teams({ teams }: TeamsProps) {
     const [createModalOpen, setCreateModalOpen] = useState(false);
+    const [leaveTarget, setLeaveTarget] = useState<UserTeamSummary | null>(null);
+
     const createForm = useForm({
         name: '',
     });
@@ -26,166 +37,142 @@ export default function Teams({ teams, pendingInvitations }: TeamsProps) {
         });
     };
 
-    const handleLeave = (team: UserTeamSummary) => {
-        if (window.confirm(`Leave "${team.name}"?`)) {
-            router.post(`/settings/teams/${team.slug}/leave`);
+    const confirmLeave = () => {
+        if (!leaveTarget) {
+            return;
         }
+        const slug = leaveTarget.slug;
+        setLeaveTarget(null);
+        router.post(`/settings/teams/${slug}/leave`);
     };
 
     return (
         <>
-            <Head title="Teams settings" />
+            <Head title="Teams" />
 
-            <SettingsLayout heading="Teams" subheading="Manage your workspace teams and pending invitations.">
-                <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
-                        Your teams ({teams.length})
-                    </span>
-                    <button
-                        type="button"
-                        onClick={() => setCreateModalOpen(true)}
-                        className="focus-ring-signature rounded-md bg-[var(--primary)] px-3.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary-ink)]"
-                    >
-                        + New team
-                    </button>
-                </div>
-
-                <div className="flex flex-col gap-3">
-                    {teams.map((team) => (
-                        <div
-                            key={team.id}
-                            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4"
+            <SettingsLayout heading="Teams" subheading="Manage your teams and team memberships">
+                <div className="my-6 w-full space-y-6">
+                    <div className="flex items-center justify-end">
+                        <button
+                            type="button"
+                            onClick={() => setCreateModalOpen(true)}
+                            className={FLUX_PRIMARY_BTN_CLASS}
                         >
-                            <div className="flex items-center gap-2.5">
-                                <span className="text-sm font-semibold text-[var(--ink)]">{team.name}</span>
-                                {team.is_personal && (
-                                    <span className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--muted)]">
-                                        Personal
-                                    </span>
-                                )}
-                                <span className="rounded border border-[var(--primary)]/50 px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--primary)]">
-                                    {team.role_label}
-                                </span>
-                                {team.is_current && (
-                                    <span className="rounded border border-[var(--accent)] px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--accent)]">
-                                        Current
-                                    </span>
-                                )}
-                            </div>
+                            <PlusIcon className="size-4" />
+                            <span>New team</span>
+                        </button>
+                    </div>
 
-                            <div className="flex items-center gap-2">
-                                {team.can_leave && (
-                                    <button
-                                        type="button"
-                                        onClick={() => handleLeave(team)}
-                                        className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1 font-mono text-xs text-[var(--red)] hover:border-[var(--red)]"
-                                    >
-                                        Leave
-                                    </button>
-                                )}
-                                <Link
-                                    href={`/settings/teams/${team.slug}`}
-                                    className="focus-ring-signature rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1 font-mono text-xs text-[var(--ink)] hover:border-[var(--primary)]"
-                                >
-                                    {team.can_update ? 'Manage' : 'View'}
-                                </Link>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                {pendingInvitations.length > 0 && (
-                    <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-6">
-                        <h3 className="text-sm font-semibold text-[var(--ink)]">Pending invitations</h3>
-                        {pendingInvitations.map((inv) => (
+                    <div className="space-y-2">
+                        {teams.map((team) => (
                             <div
-                                key={inv.id}
-                                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4"
+                                key={team.id}
+                                className="flex items-center justify-between rounded-lg border border-[var(--border)] bg-white p-4 dark:bg-[var(--surface)]"
                             >
-                                <div className="flex flex-col gap-0.5">
-                                    <span className="text-sm font-semibold text-[var(--ink)]">{inv.team_name}</span>
-                                    <span className="font-mono text-xs text-[var(--muted)]">
-                                        Invited by {inv.inviter_name} · {inv.role_label}
-                                    </span>
+                                <div className="space-y-0.5">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-sm font-medium text-[var(--ink)]">{team.name}</span>
+                                        {team.is_personal && (
+                                            <span className="inline-flex items-center rounded-md bg-black/[6%] px-2 py-0.5 text-xs font-medium text-[var(--muted)] dark:bg-white/10">
+                                                Personal
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="text-sm text-[var(--muted)]">{team.role_label}</div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            router.post(`/invitations/${encodeURIComponent(inv.code)}/decline`)
-                                        }
-                                        className="rounded border border-[var(--border)] px-3 py-1 font-mono text-xs text-[var(--red)] hover:border-[var(--red)]"
+
+                                <div className="flex items-center gap-1">
+                                    {team.can_leave && (
+                                        <button
+                                            type="button"
+                                            title="Leave team"
+                                            aria-label={`Leave ${team.name}`}
+                                            onClick={() => setLeaveTarget(team)}
+                                            className="rounded-lg p-2 text-[var(--muted)] transition-colors hover:bg-black/5 hover:text-[var(--ink)] dark:hover:bg-white/10"
+                                        >
+                                            <LogoutIcon className="size-4" />
+                                        </button>
+                                    )}
+
+                                    <Link
+                                        href={`/settings/teams/${team.slug}`}
+                                        title={team.can_update ? 'Edit team' : 'View team'}
+                                        aria-label={team.can_update ? `Edit ${team.name}` : `View ${team.name}`}
+                                        className="rounded-lg p-2 text-[var(--muted)] transition-colors hover:bg-black/5 hover:text-[var(--ink)] dark:hover:bg-white/10"
                                     >
-                                        Decline
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            router.visit(`/invitations/${encodeURIComponent(inv.code)}/accept`)
-                                        }
-                                        className="rounded bg-[var(--primary)] px-3 py-1 font-mono text-xs font-semibold text-[var(--primary-ink)]"
-                                    >
-                                        Accept
-                                    </button>
+                                        {team.can_update ? (
+                                            <PencilIcon className="size-4" />
+                                        ) : (
+                                            <EyeIcon className="size-4" />
+                                        )}
+                                    </Link>
                                 </div>
                             </div>
                         ))}
                     </div>
-                )}
+                </div>
             </SettingsLayout>
 
-            {createModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-                    <div className="flex w-full max-w-md flex-col gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
-                        <div className="flex flex-col gap-1">
-                            <h2 className="text-base font-semibold text-[var(--ink)]">Create a new team</h2>
-                            <p className="font-mono text-xs text-[var(--muted)]">
-                                Enter a name for your new workspace team.
-                            </p>
-                        </div>
-                        <form onSubmit={submitCreate} className="flex flex-col gap-4">
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="new-team-name"
-                                    className="font-mono text-xs uppercase text-[var(--muted)]"
-                                >
-                                    Team name
-                                </label>
-                                <input
-                                    id="new-team-name"
-                                    type="text"
-                                    required
-                                    autoFocus
-                                    value={createForm.data.name}
-                                    onChange={(e) => createForm.setData('name', e.target.value)}
-                                    className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
-                                />
-                                {createForm.errors.name && (
-                                    <span className="font-mono text-xs text-[var(--red)]">
-                                        {createForm.errors.name}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="flex items-center justify-end gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setCreateModalOpen(false)}
-                                    className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 font-mono text-xs text-[var(--muted)] hover:text-[var(--ink)]"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={createForm.processing}
-                                    className="rounded-md bg-[var(--primary)] px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary-ink)] disabled:opacity-50"
-                                >
-                                    {createForm.processing ? 'Creating...' : 'Create team'}
-                                </button>
-                            </div>
-                        </form>
+            {/* Create Team Modal */}
+            <FluxModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} maxWidthClass="max-w-lg">
+                <form onSubmit={submitCreate} className="space-y-6">
+                    <div>
+                        <h2 className="text-lg font-medium text-[var(--ink)]">Create a new team</h2>
+                        <p className="mt-1 text-sm text-[var(--muted)]">Give your team a name to get started.</p>
+                    </div>
+
+                    <div className="grid gap-2">
+                        <label htmlFor="new-team-name" className="text-sm font-medium text-[var(--ink)]">
+                            Team name
+                        </label>
+                        <input
+                            id="new-team-name"
+                            type="text"
+                            required
+                            autoFocus
+                            value={createForm.data.name}
+                            onChange={(e) => createForm.setData('name', e.target.value)}
+                            className={FLUX_INPUT_CLASS}
+                        />
+                        {createForm.errors.name && (
+                            <p className="text-sm text-[var(--red)]">{createForm.errors.name}</p>
+                        )}
+                    </div>
+
+                    <div className="flex justify-end gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setCreateModalOpen(false)}
+                            className={FLUX_FILLED_BTN_CLASS}
+                        >
+                            Cancel
+                        </button>
+                        <button type="submit" disabled={createForm.processing} className={FLUX_PRIMARY_BTN_CLASS}>
+                            Create team
+                        </button>
+                    </div>
+                </form>
+            </FluxModal>
+
+            {/* Leave Team Confirmation Modal */}
+            <FluxModal open={Boolean(leaveTarget)} onClose={() => setLeaveTarget(null)} maxWidthClass="max-w-md">
+                <div className="space-y-6">
+                    <div>
+                        <h2 className="text-lg font-medium text-[var(--ink)]">Leave team</h2>
+                        <p className="mt-1 text-sm text-[var(--muted)]">
+                            Are you sure you would like to leave the &ldquo;{leaveTarget?.name}&rdquo; team?
+                        </p>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setLeaveTarget(null)} className={FLUX_FILLED_BTN_CLASS}>
+                            Cancel
+                        </button>
+                        <button type="button" onClick={confirmLeave} className={FLUX_DANGER_BTN_CLASS}>
+                            Leave team
+                        </button>
                     </div>
                 </div>
-            )}
+            </FluxModal>
         </>
     );
 }

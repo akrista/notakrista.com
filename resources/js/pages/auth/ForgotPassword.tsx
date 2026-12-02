@@ -1,6 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
+import { FLUX_INPUT_CLASS, FLUX_PRIMARY_BTN_CLASS } from '../../components/FluxPrimitives';
 import AuthCardLayout from '../../layouts/AuthCardLayout';
 
 export default function ForgotPassword() {
@@ -17,19 +18,19 @@ export default function ForgotPassword() {
         <AuthCardLayout
             title="Forgot password"
             heading="Forgot password"
-            description="Enter your email address to receive a password reset link."
+            description="Enter your email to receive a password reset link"
             footer={
                 <span>
                     Or, return to{' '}
-                    <Link href="/login" className="font-semibold text-[var(--primary)] hover:underline">
+                    <Link href="/login" className="font-medium text-[var(--ink)] underline underline-offset-4">
                         log in
                     </Link>
                 </span>
             }
         >
-            <form onSubmit={submit} className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="email" className="font-mono text-xs uppercase text-[var(--muted)]">
+            <form onSubmit={submit} className="flex flex-col gap-6">
+                <div className="grid gap-2">
+                    <label htmlFor="email" className="text-sm font-medium text-[var(--ink)]">
                         Email address
                     </label>
                     <input
@@ -38,19 +39,16 @@ export default function ForgotPassword() {
                         required
                         autoFocus
                         autoComplete="email"
+                        placeholder="email@example.com"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                        className={FLUX_INPUT_CLASS}
                     />
-                    {errors.email && <span className="font-mono text-xs text-[var(--red)]">{errors.email}</span>}
+                    {errors.email && <p className="text-sm text-[var(--red)]">{errors.email}</p>}
                 </div>
 
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="focus-ring-signature mt-1 rounded-md bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
-                    {processing ? 'Sending link...' : 'Email password reset link'}
+                <button type="submit" disabled={processing} className={`${FLUX_PRIMARY_BTN_CLASS} w-full`}>
+                    {processing ? 'Sending...' : 'Email password reset link'}
                 </button>
             </form>
         </AuthCardLayout>

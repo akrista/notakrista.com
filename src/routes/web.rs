@@ -15,6 +15,7 @@ pub fn routes(route: &mut Router) {
     route.get("/donations", donations::show);
     route.get("/character", character::show);
     route.get("/inventory", inventory::show);
+    route.get("/api/user", user_auth::api_user);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", user_auth::show_login);
@@ -102,6 +103,7 @@ pub fn routes(route: &mut Router) {
         route.post("/admin/logout", auth::logout);
 
         route.get("/admin", admin::dashboard::show);
+        route.get("/admin/new", admin::dashboard::redirect_new_team);
         route.get("/admin/budget", admin::budget::show);
         route.post("/admin/budget/post-due", admin::budget::post_due);
 
@@ -202,6 +204,20 @@ pub fn routes(route: &mut Router) {
         route.get("/admin/roles", admin::settings::roles_index);
         route.post("/admin/roles", admin::settings::roles_store);
         route.delete("/admin/roles/{id}", admin::settings::roles_destroy);
+
+        route.get("/admin/{tenant}", admin::dashboard::redirect_legacy_tenant_root);
+        route.get(
+            "/admin/{tenant}/{resource}",
+            admin::dashboard::redirect_legacy_tenant_resource,
+        );
+        route.get(
+            "/admin/{tenant}/{resource}/create",
+            admin::dashboard::redirect_legacy_tenant_resource,
+        );
+        route.get(
+            "/admin/{tenant}/{resource}/{record}/edit",
+            admin::dashboard::redirect_legacy_tenant_subpath,
+        );
     });
 
     route.fallback(async || laravel::abort(404));

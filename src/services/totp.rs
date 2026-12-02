@@ -1,4 +1,6 @@
 use hmac::{Hmac, KeyInit, Mac};
+use qrcode::QrCode;
+use qrcode::render::svg;
 use rand::RngExt;
 use sha1::Sha1;
 
@@ -37,6 +39,17 @@ pub fn build_otpauth_uri(issuer: &str, account_email: &str, secret_base32: &str)
     format!(
         "otpauth://totp/{enc_issuer}:{enc_account}?secret={secret_base32}&issuer={enc_issuer}&algorithm=SHA1&digits=6&period=30"
     )
+}
+
+pub fn build_qr_svg(otpauth_uri: &str) -> Option<String> {
+    let code = QrCode::new(otpauth_uri.as_bytes()).ok()?;
+    let rendered = code
+        .render::<svg::Color<'_>>()
+        .min_dimensions(220, 220)
+        .dark_color(svg::Color("#1d2021"))
+        .light_color(svg::Color("#ffffff"))
+        .build();
+    Some(rendered)
 }
 
 pub fn totp_code_at(secret_base32: &str, unix_seconds: u64) -> Option<String> {

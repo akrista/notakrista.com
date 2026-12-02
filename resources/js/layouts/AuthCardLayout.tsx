@@ -1,12 +1,12 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { type ReactNode, useEffect } from 'react';
 
-import { type ThemeMode } from './GuestLayout';
+import { applyThemePreference, readStoredTheme } from '../components/FluxPrimitives';
 
 interface AuthCardLayoutProps {
     title: string;
-    heading: string;
-    description: string;
+    heading?: string;
+    description?: string;
     children: ReactNode;
     footer?: ReactNode;
 }
@@ -15,57 +15,49 @@ export default function AuthCardLayout({ title, heading, description, children, 
     const { props } = usePage<{ status?: string | null; errorBanner?: string | null }>();
 
     useEffect(() => {
-        if (typeof window === 'undefined' || typeof document === 'undefined') {
-            return;
-        }
-        const saved = (window.localStorage.getItem('theme') as ThemeMode | null) ?? 'system';
-        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-        const useLight = saved === 'light' || (saved === 'system' && prefersLight);
-        document.documentElement.classList.toggle('light', useLight);
+        applyThemePreference(readStoredTheme());
     }, []);
 
     return (
         <>
             <Head title={title} />
 
-            <div className="transition-theme flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] p-6 text-[var(--ink)]">
-                <div className="flex w-full max-w-md flex-col gap-6 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-8">
-                    <div className="flex flex-col gap-2 border-b border-[var(--border)] pb-4">
-                        <Link href="/" className="focus-ring-signature inline-flex w-fit items-baseline gap-2">
-                            <span className="text-3xl font-bold tracking-tight text-[var(--primary)]">nk.</span>
-                            <span className="font-mono text-xs uppercase tracking-widest text-[var(--muted)]">
-                                account
-                            </span>
-                        </Link>
-                        <h1 className="text-lg font-semibold text-[var(--ink)]">{heading}</h1>
-                        <p className="font-mono text-xs text-[var(--muted)]">{description}</p>
+            <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-[var(--bg)] p-6 font-sans text-[var(--ink)] antialiased md:p-10">
+                <div className="flex w-full max-w-sm flex-col gap-2">
+                    <Link
+                        href="/"
+                        className="focus-ring-signature mx-auto flex flex-col items-center gap-2 font-medium"
+                    >
+                        <span className="mb-1 flex size-9 items-center justify-center rounded-md">
+                            <img src="/logo.png" alt="notakrista.com" className="size-9 object-contain" />
+                        </span>
+                        <span className="sr-only">notakrista.com</span>
+                    </Link>
+
+                    <div className="mt-4 flex flex-col gap-6">
+                        {heading && (
+                            <div className="flex w-full flex-col text-center">
+                                <h1 className="text-2xl font-medium tracking-tight text-[var(--ink)]">{heading}</h1>
+                                {description && <p className="mt-1.5 text-sm text-[var(--muted)]">{description}</p>}
+                            </div>
+                        )}
+
+                        {props.status && props.status !== 'verification-link-sent' && (
+                            <div role="status" className="text-center text-sm font-medium text-[var(--accent)]">
+                                {props.status}
+                            </div>
+                        )}
+
+                        {props.errorBanner && (
+                            <div role="alert" className="text-center text-sm font-medium text-[var(--red)]">
+                                {props.errorBanner}
+                            </div>
+                        )}
+
+                        {children}
+
+                        {footer && <div className="text-center text-sm text-[var(--muted)]">{footer}</div>}
                     </div>
-
-                    {props.status && props.status !== 'verification-link-sent' && (
-                        <div
-                            role="status"
-                            className="rounded border border-[var(--accent)] bg-[color-mix(in_oklch,var(--accent)_14%,transparent)] px-3 py-2 font-mono text-xs text-[var(--accent)]"
-                        >
-                            {props.status}
-                        </div>
-                    )}
-
-                    {props.errorBanner && (
-                        <div
-                            role="alert"
-                            className="rounded border border-[var(--red)] bg-[color-mix(in_oklch,var(--red)_14%,transparent)] px-3 py-2 font-mono text-xs text-[var(--red)]"
-                        >
-                            {props.errorBanner}
-                        </div>
-                    )}
-
-                    {children}
-
-                    {footer && (
-                        <div className="border-t border-[var(--border)] pt-4 text-center font-mono text-xs text-[var(--muted)]">
-                            {footer}
-                        </div>
-                    )}
                 </div>
             </div>
         </>

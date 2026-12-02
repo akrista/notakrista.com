@@ -1,6 +1,12 @@
 import { Link, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
+import {
+    FLUX_INPUT_CLASS,
+    FLUX_PRIMARY_BTN_CLASS,
+    InfoCircleIcon,
+    PasswordInput,
+} from '../../components/FluxPrimitives';
 import AuthCardLayout from '../../layouts/AuthCardLayout';
 
 interface TeamInvitationBanner {
@@ -33,27 +39,28 @@ export default function Register({ teamInvitation }: RegisterProps) {
 
     return (
         <AuthCardLayout
-            title="Create an account"
+            title="Register"
             heading="Create an account"
-            description="Enter your details below to create your account and personal team."
+            description="Enter your details below to create your account"
             footer={
                 <span>
                     Already have an account?{' '}
-                    <Link href={loginHref} className="font-semibold text-[var(--primary)] hover:underline">
+                    <Link href={loginHref} className="font-medium text-[var(--ink)] underline underline-offset-4">
                         Log in
                     </Link>
                 </span>
             }
         >
             {teamInvitation && (
-                <div className="rounded-md border border-[var(--primary)] bg-[color-mix(in_oklch,var(--primary)_12%,transparent)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)]">
-                    Registering to join <strong>{teamInvitation.teamName}</strong>.
+                <div className="flex items-start gap-2.5 rounded-lg border border-[var(--blue)]/40 bg-[color-mix(in_oklch,var(--blue)_12%,transparent)] px-3.5 py-3 text-sm text-[var(--ink)]">
+                    <InfoCircleIcon className="mt-0.5 size-4 shrink-0 text-[var(--blue)]" />
+                    <span>Register to join the &ldquo;{teamInvitation.teamName}&rdquo; team.</span>
                 </div>
             )}
 
-            <form onSubmit={submit} className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="username" className="font-mono text-xs uppercase text-[var(--muted)]">
+            <form onSubmit={submit} className="flex flex-col gap-6">
+                <div className="grid gap-2">
+                    <label htmlFor="username" className="text-sm font-medium text-[var(--ink)]">
                         Username
                     </label>
                     <input
@@ -62,16 +69,17 @@ export default function Register({ teamInvitation }: RegisterProps) {
                         required
                         autoFocus
                         autoComplete="username"
+                        placeholder="johndoe"
                         value={data.username}
                         onChange={(e) => setData('username', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                        className={FLUX_INPUT_CLASS}
                     />
-                    {errors.username && <span className="font-mono text-xs text-[var(--red)]">{errors.username}</span>}
+                    {errors.username && <p className="text-sm text-[var(--red)]">{errors.username}</p>}
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1.5">
-                        <label htmlFor="firstname" className="font-mono text-xs uppercase text-[var(--muted)]">
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                        <label htmlFor="firstname" className="text-sm font-medium text-[var(--ink)]">
                             First name
                         </label>
                         <input
@@ -79,17 +87,16 @@ export default function Register({ teamInvitation }: RegisterProps) {
                             type="text"
                             required
                             autoComplete="given-name"
+                            placeholder="John"
                             value={data.firstname}
                             onChange={(e) => setData('firstname', e.target.value)}
-                            className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                            className={FLUX_INPUT_CLASS}
                         />
-                        {errors.firstname && (
-                            <span className="font-mono text-xs text-[var(--red)]">{errors.firstname}</span>
-                        )}
+                        {errors.firstname && <p className="text-sm text-[var(--red)]">{errors.firstname}</p>}
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
-                        <label htmlFor="lastname" className="font-mono text-xs uppercase text-[var(--muted)]">
+                    <div className="grid gap-2">
+                        <label htmlFor="lastname" className="text-sm font-medium text-[var(--ink)]">
                             Last name
                         </label>
                         <input
@@ -97,18 +104,17 @@ export default function Register({ teamInvitation }: RegisterProps) {
                             type="text"
                             required
                             autoComplete="family-name"
+                            placeholder="Doe"
                             value={data.lastname}
                             onChange={(e) => setData('lastname', e.target.value)}
-                            className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                            className={FLUX_INPUT_CLASS}
                         />
-                        {errors.lastname && (
-                            <span className="font-mono text-xs text-[var(--red)]">{errors.lastname}</span>
-                        )}
+                        {errors.lastname && <p className="text-sm text-[var(--red)]">{errors.lastname}</p>}
                     </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="email" className="font-mono text-xs uppercase text-[var(--muted)]">
+                <div className="grid gap-2">
+                    <label htmlFor="email" className="text-sm font-medium text-[var(--ink)]">
                         Email address
                     </label>
                     <input
@@ -116,49 +122,44 @@ export default function Register({ teamInvitation }: RegisterProps) {
                         type="email"
                         required
                         autoComplete="email"
+                        placeholder="email@example.com"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                        className={FLUX_INPUT_CLASS}
                     />
-                    {errors.email && <span className="font-mono text-xs text-[var(--red)]">{errors.email}</span>}
+                    {errors.email && <p className="text-sm text-[var(--red)]">{errors.email}</p>}
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="password" className="font-mono text-xs uppercase text-[var(--muted)]">
+                <div className="grid gap-2">
+                    <label htmlFor="password" className="text-sm font-medium text-[var(--ink)]">
                         Password
                     </label>
-                    <input
+                    <PasswordInput
                         id="password"
-                        type="password"
                         required
                         autoComplete="new-password"
+                        placeholder="Password"
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                        error={errors.password}
                     />
-                    {errors.password && <span className="font-mono text-xs text-[var(--red)]">{errors.password}</span>}
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="password_confirmation" className="font-mono text-xs uppercase text-[var(--muted)]">
+                <div className="grid gap-2">
+                    <label htmlFor="password_confirmation" className="text-sm font-medium text-[var(--ink)]">
                         Confirm password
                     </label>
-                    <input
+                    <PasswordInput
                         id="password_confirmation"
-                        type="password"
                         required
                         autoComplete="new-password"
+                        placeholder="Confirm password"
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
-                        className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
                     />
                 </div>
 
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="focus-ring-signature mt-1 rounded-md bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
+                <button type="submit" disabled={processing} className={`${FLUX_PRIMARY_BTN_CLASS} w-full`}>
                     {processing ? 'Creating account...' : 'Create account'}
                 </button>
             </form>

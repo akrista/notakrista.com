@@ -178,6 +178,7 @@ export default function GuestLayout({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         document.documentElement.classList.toggle('light', resolvedTheme === 'light');
+        document.documentElement.classList.toggle('dark', resolvedTheme !== 'light');
         document.documentElement.lang = language;
     }, [resolvedTheme, language]);
 

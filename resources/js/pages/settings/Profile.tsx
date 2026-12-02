@@ -1,6 +1,14 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { type FormEvent, useState } from 'react';
 
+import {
+    FLUX_DANGER_BTN_CLASS,
+    FLUX_FILLED_BTN_CLASS,
+    FLUX_INPUT_CLASS,
+    FLUX_PRIMARY_BTN_CLASS,
+    FluxModal,
+    PasswordInput,
+} from '../../components/FluxPrimitives';
 import SettingsLayout from '../../layouts/SettingsLayout';
 import { type SharedAuthAccount } from '../../layouts/UserAppLayout';
 
@@ -39,186 +47,166 @@ export default function Profile({ profile, mustVerifyEmail, canDeleteAccount }: 
         <>
             <Head title="Profile settings" />
 
-            <SettingsLayout heading="Profile" subheading="Update your username, name, and email address.">
-                <form
-                    onSubmit={submit}
-                    className="flex flex-col gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6"
-                >
-                    <div className="flex flex-col gap-1.5">
-                        <label htmlFor="username" className="font-mono text-xs uppercase text-[var(--muted)]">
+            <SettingsLayout heading="Profile" subheading="Update your profile details and email address">
+                <form onSubmit={submit} className="my-6 w-full space-y-6">
+                    <div className="grid gap-2">
+                        <label htmlFor="username" className="text-sm font-medium text-[var(--ink)]">
                             Username
                         </label>
                         <input
                             id="username"
                             type="text"
                             required
+                            autoComplete="username"
                             value={form.data.username}
                             onChange={(e) => form.setData('username', e.target.value)}
-                            className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                            className={FLUX_INPUT_CLASS}
                         />
-                        {form.errors.username && (
-                            <span className="font-mono text-xs text-[var(--red)]">{form.errors.username}</span>
-                        )}
+                        {form.errors.username && <p className="text-sm text-[var(--red)]">{form.errors.username}</p>}
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="firstname" className="font-mono text-xs uppercase text-[var(--muted)]">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2">
+                            <label htmlFor="firstname" className="text-sm font-medium text-[var(--ink)]">
                                 First name
                             </label>
                             <input
                                 id="firstname"
                                 type="text"
                                 required
+                                autoComplete="given-name"
                                 value={form.data.firstname}
                                 onChange={(e) => form.setData('firstname', e.target.value)}
-                                className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                                className={FLUX_INPUT_CLASS}
                             />
                             {form.errors.firstname && (
-                                <span className="font-mono text-xs text-[var(--red)]">{form.errors.firstname}</span>
+                                <p className="text-sm text-[var(--red)]">{form.errors.firstname}</p>
                             )}
                         </div>
 
-                        <div className="flex flex-col gap-1.5">
-                            <label htmlFor="lastname" className="font-mono text-xs uppercase text-[var(--muted)]">
+                        <div className="grid gap-2">
+                            <label htmlFor="lastname" className="text-sm font-medium text-[var(--ink)]">
                                 Last name
                             </label>
                             <input
                                 id="lastname"
                                 type="text"
                                 required
+                                autoComplete="family-name"
                                 value={form.data.lastname}
                                 onChange={(e) => form.setData('lastname', e.target.value)}
-                                className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                                className={FLUX_INPUT_CLASS}
                             />
                             {form.errors.lastname && (
-                                <span className="font-mono text-xs text-[var(--red)]">{form.errors.lastname}</span>
+                                <p className="text-sm text-[var(--red)]">{form.errors.lastname}</p>
                             )}
                         </div>
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
-                        <label htmlFor="email" className="font-mono text-xs uppercase text-[var(--muted)]">
-                            Email address
+                    <div className="grid gap-2">
+                        <label htmlFor="email" className="text-sm font-medium text-[var(--ink)]">
+                            Email
                         </label>
                         <input
                             id="email"
                             type="email"
                             required
+                            autoComplete="email"
                             value={form.data.email}
                             onChange={(e) => form.setData('email', e.target.value)}
-                            className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
+                            className={FLUX_INPUT_CLASS}
                         />
-                        {form.errors.email && (
-                            <span className="font-mono text-xs text-[var(--red)]">{form.errors.email}</span>
+                        {form.errors.email && <p className="text-sm text-[var(--red)]">{form.errors.email}</p>}
+
+                        {mustVerifyEmail && !profile.email_verified && (
+                            <div className="mt-2 text-sm text-[var(--muted)]">
+                                <p>
+                                    Your email address is unverified.{' '}
+                                    <button
+                                        type="button"
+                                        onClick={() => router.post('/email/verification-notification')}
+                                        className="cursor-pointer font-medium text-[var(--ink)] underline underline-offset-4"
+                                    >
+                                        Click here to re-send the verification email.
+                                    </button>
+                                </p>
+                                {props.status === 'verification-link-sent' && (
+                                    <p className="mt-2 font-medium text-[var(--accent)]">
+                                        A new verification link has been sent to your email address.
+                                    </p>
+                                )}
+                            </div>
                         )}
                     </div>
 
-                    {mustVerifyEmail && !profile.email_verified && (
-                        <div className="rounded-md border border-[var(--primary)] bg-[color-mix(in_oklch,var(--primary)_12%,transparent)] p-3 font-mono text-xs text-[var(--ink)]">
-                            <p>Your email address is unverified.</p>
-                            <button
-                                type="button"
-                                onClick={() => router.post('/email/verification-notification')}
-                                className="mt-1 font-semibold text-[var(--primary)] underline"
-                            >
-                                Click here to re-send the verification email.
-                            </button>
-                            {props.status === 'verification-link-sent' && (
-                                <p className="mt-1 text-[var(--accent)]">
-                                    A new verification link has been sent to your email address.
-                                </p>
-                            )}
-                        </div>
-                    )}
-
-                    <div>
-                        <button
-                            type="submit"
-                            disabled={form.processing}
-                            className="focus-ring-signature rounded-md bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary-ink)] disabled:opacity-50"
-                        >
+                    <div className="flex items-center gap-4">
+                        <button type="submit" disabled={form.processing} className={FLUX_PRIMARY_BTN_CLASS}>
                             {form.processing ? 'Saving...' : 'Save'}
                         </button>
                     </div>
                 </form>
 
                 {canDeleteAccount && (
-                    <div className="flex flex-col gap-3 rounded-lg border border-[var(--red)]/50 bg-[var(--surface)] p-6">
-                        <div className="flex flex-col gap-1">
-                            <h3 className="text-sm font-semibold text-[var(--ink)]">Delete account</h3>
-                            <p className="font-mono text-xs text-[var(--muted)]">
-                                Delete your account and sign out of all active sessions.
+                    <section className="mt-10 space-y-6">
+                        <div className="relative mb-5">
+                            <h3 className="text-lg font-medium text-[var(--ink)]">Delete account</h3>
+                            <p className="mt-1 text-sm text-[var(--muted)]">
+                                Delete your account and all of its resources
                             </p>
                         </div>
-                        <div>
-                            <button
-                                type="button"
-                                onClick={() => setDeleteModalOpen(true)}
-                                className="rounded-md border border-[var(--red)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--red)] hover:bg-[color-mix(in_oklch,var(--red)_14%,transparent)]"
-                            >
-                                Delete account
-                            </button>
-                        </div>
-                    </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setDeleteModalOpen(true)}
+                            className={FLUX_DANGER_BTN_CLASS}
+                        >
+                            Delete account
+                        </button>
+                    </section>
                 )}
             </SettingsLayout>
 
-            {deleteModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-                    <div className="flex w-full max-w-md flex-col gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
-                        <div className="flex flex-col gap-1">
-                            <h2 className="text-base font-semibold text-[var(--ink)]">
-                                Are you sure you want to delete your account?
-                            </h2>
-                            <p className="font-mono text-xs text-[var(--muted)]">
-                                Please enter your password to confirm you would like to permanently deactivate your
-                                account.
-                            </p>
-                        </div>
-                        <form onSubmit={submitDelete} className="flex flex-col gap-4">
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="delete-current-password"
-                                    className="font-mono text-xs uppercase text-[var(--muted)]"
-                                >
-                                    Current password
-                                </label>
-                                <input
-                                    id="delete-current-password"
-                                    type="password"
-                                    required
-                                    autoFocus
-                                    value={deleteForm.data.current_password}
-                                    onChange={(e) => deleteForm.setData('current_password', e.target.value)}
-                                    className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--red)] focus:outline-none"
-                                />
-                                {deleteForm.errors.current_password && (
-                                    <span className="font-mono text-xs text-[var(--red)]">
-                                        {deleteForm.errors.current_password}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="flex items-center justify-end gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setDeleteModalOpen(false)}
-                                    className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 font-mono text-xs text-[var(--muted)] hover:text-[var(--ink)]"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={deleteForm.processing}
-                                    className="rounded-md bg-[var(--red)] px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
-                                >
-                                    {deleteForm.processing ? 'Deleting...' : 'Delete account'}
-                                </button>
-                            </div>
-                        </form>
+            <FluxModal open={deleteModalOpen} onClose={() => setDeleteModalOpen(false)} maxWidthClass="max-w-lg">
+                <form onSubmit={submitDelete} className="space-y-6">
+                    <div>
+                        <h2 className="text-lg font-medium text-[var(--ink)]">
+                            Are you sure you want to delete your account?
+                        </h2>
+                        <p className="mt-1 text-sm text-[var(--muted)]">
+                            Once your account is deleted, all of its resources and data will be permanently deleted.
+                            Please enter your password to confirm you would like to permanently delete your account.
+                        </p>
                     </div>
-                </div>
-            )}
+
+                    <div className="grid gap-2">
+                        <label htmlFor="delete-current-password" className="text-sm font-medium text-[var(--ink)]">
+                            Password
+                        </label>
+                        <PasswordInput
+                            id="delete-current-password"
+                            required
+                            autoFocus
+                            placeholder="Password"
+                            value={deleteForm.data.current_password}
+                            onChange={(e) => deleteForm.setData('current_password', e.target.value)}
+                            error={deleteForm.errors.current_password}
+                        />
+                    </div>
+
+                    <div className="flex justify-end space-x-2">
+                        <button
+                            type="button"
+                            onClick={() => setDeleteModalOpen(false)}
+                            className={FLUX_FILLED_BTN_CLASS}
+                        >
+                            Cancel
+                        </button>
+                        <button type="submit" disabled={deleteForm.processing} className={FLUX_DANGER_BTN_CLASS}>
+                            {deleteForm.processing ? 'Deleting...' : 'Delete account'}
+                        </button>
+                    </div>
+                </form>
+            </FluxModal>
         </>
     );
 }
