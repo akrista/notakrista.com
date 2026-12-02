@@ -64,6 +64,50 @@ async fn admin_can_sign_in_by_email_or_username_including_php_2y_bcrypt_hashes(
 }
 
 #[laravel::test]
+async fn admin_migrated_with_php_argon2id_hash_can_sign_in_and_rehashes_to_bcrypt(
+    app: Application,
+) -> laravel::Result<()> {
+    // Generate a valid PHC $argon2id$ string just like PHP password_hash(..., PASSWORD_ARGON2ID)
+    use argon2::password_hash::SaltString;
+    use argon2::{Argon2, PasswordHasher};
+    let salt = SaltString::from_b64("c29tZXNhbHR2YWx1ZQ").expect("valid b64 salt");
+    let phc = Argon2::default()
+        .hash_password(b"secret-bench-pass", &salt)
+        .expect("argon2id hash")
+        .to_string();
+    assert!(phc.starts_with("$argon2id$"));
+
+    let now = laravel::now();
+    db::table("users")
+        .insert([values! {
+            name: "Argon Admin",
+            username: "argonadmin",
+            email: "argon@notakrista.com",
+            email_verified_at: now.clone(),
+            password: phc,
+            is_admin: true,
+            created_at: now.clone(),
+            updated_at: now,
+        }])
+        .await?;
+
+    let login_res = app
+        .post("/admin/login")
+        .form([("login", "argonadmin"), ("password", "secret-bench-pass")])
+        .await;
+    login_res.assert_redirect_to("/admin").assert_authenticated();
+
+    let reloaded = User::query()
+        .filter(User::username.eq("argonadmin"))
+        .first()
+        .await?
+        .expect("reloaded argon admin");
+    assert!(reloaded.password.as_str().starts_with("$2"));
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn totp_two_factor_enrollment_challenge_and_single_use_recovery_codes_work(
     app: Application,
 ) -> laravel::Result<()> {

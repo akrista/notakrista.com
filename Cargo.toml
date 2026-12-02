@@ -11,6 +11,7 @@ name = "app"
 
 [dependencies]
 aes = "0.9"
+argon2 = "0.5"
 cbc = { version = "0.2", features = ["alloc"] }
 hmac = "0.13"
 laravel-rust = { version = "0.1", features = ["database-postgres", "redis", "sqs"] }

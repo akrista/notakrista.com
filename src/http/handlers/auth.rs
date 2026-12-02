@@ -1,3 +1,4 @@
+use argon2::{Argon2, PasswordHash as Argon2PasswordHash, PasswordVerifier};
 use laravel::auth::Auth;
 use laravel::hash::{self, Password};
 use laravel::inertia::{self, Inertia, Page, props};
@@ -55,13 +56,24 @@ pub async fn login(auth: Auth<User>, session: Session, input: ValidRequest<Login
                 .is_some_and(|uname| uname.eq_ignore_ascii_case(&input.login))
     });
 
-    let Some(user) = matched_user else {
+    let Some(mut user) = matched_user else {
         let _ = hash::make(&input.password).await;
         rate_limit::hit(&key, limit).await?;
         invalid!(login => "These credentials do not match our records.");
     };
 
-    if !hash::check(&input.password, &user.password).await {
+    let password_matches = if user.password.as_str().starts_with("$argon2") {
+        let matched = verify_argon2_hash(input.password.as_str(), user.password.as_str());
+        if matched {
+            let upgraded = hash::make(&input.password).await?;
+            update!(user { password: upgraded }).await?;
+        }
+        matched
+    } else {
+        hash::check(&input.password, &user.password).await
+    };
+
+    if !password_matches {
         rate_limit::hit(&key, limit).await?;
         invalid!(login => "These credentials do not match our records.");
     }
@@ -162,4 +174,14 @@ pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redir
     inertia.clear_history();
 
     Ok(Redirect::to("/admin/login").with("status", "Signed out of nk. studio."))
+}
+
+fn verify_argon2_hash(plain_password: &str, phc_hash: &str) -> bool {
+    let Ok(parsed) = Argon2PasswordHash::new(phc_hash) else {
+        return false;
+    };
+
+    Argon2::default()
+        .verify_password(plain_password.as_bytes(), &parsed)
+        .is_ok()
 }
