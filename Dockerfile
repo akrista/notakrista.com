@@ -1,166 +1,75 @@
-ARG PHP_VERSION=8.5
-ARG FRANKENPHP_VERSION=1.13.2
-ARG COMPOSER_VERSION=2.9
+# syntax=docker/dockerfile:1.7
 
-FROM composer:${COMPOSER_VERSION} AS vendor
+FROM oven/bun:1-debian AS assets
+WORKDIR /app
 
-FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-builder-php${PHP_VERSION}-alpine AS upstream
+COPY package.json bun.lock tsconfig.json vite.config.ts ./
+RUN bun install --frozen-lockfile
 
-COPY --from=caddy:builder /usr/bin/xcaddy /usr/bin/xcaddy
+COPY public ./public
+COPY resources ./resources
+RUN bun run build
 
-RUN CGO_ENABLED=1 \
-    XCADDY_SETCAP=1 \
-    XCADDY_GO_BUILD_FLAGS="-ldflags='-w -s' -tags=nobadger,nomysql,nopgx" \
-    CGO_CFLAGS=$(php-config --includes) \
-    CGO_LDFLAGS="$(php-config --ldflags) $(php-config --libs)" \
-    xcaddy build \
-        --output /usr/local/bin/frankenphp \
-        --with github.com/dunglas/frankenphp=./ \
-        --with github.com/dunglas/frankenphp/caddy=./caddy/ \
-        --with github.com/dunglas/caddy-cbrotli
+FROM rust:1-bookworm AS builder
+WORKDIR /app
 
-FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION}-alpine
+COPY Cargo.toml Cargo.lock build.rs ./
+COPY .cargo ./.cargo
+COPY database ./database
+COPY src ./src
 
-COPY --from=upstream /usr/local/bin/frankenphp /usr/local/bin/frankenphp
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    --mount=type=cache,target=/tmp/cargo-target \
+    CARGO_TARGET_DIR=/tmp/cargo-target cargo build --release --locked \
+    && cp /tmp/cargo-target/release/notakrista-rust /usr/local/bin/notakrista-rust \
+    && strip /usr/local/bin/notakrista-rust
+
+FROM debian:bookworm-slim AS runtime
 
 LABEL maintainer="Jorge Thomas <info@notakrista.com>"
-LABEL org.opencontainers.image.title="bizkit"
-LABEL org.opencontainers.image.description="Docker image for bizkit, built with FrankenPHP and Alpine Linux."
-LABEL org.opencontainers.image.source=https://github.com/exaco/laravel-docktane
-LABEL org.opencontainers.image.licenses=MIT
+LABEL org.opencontainers.image.title="notakrista-rust"
+LABEL org.opencontainers.image.description="Laravel for Rust single-binary container for new.notakrista.com."
+LABEL org.opencontainers.image.licenses="MIT"
 
 ARG USER_ID=1000
 ARG GROUP_ID=1000
 ARG TZ=UTC
 
-ENV TERM=xterm-color \
-    OCTANE_SERVER=frankenphp \
-    TZ=${TZ} \
+ENV TZ=${TZ} \
     LANG=C.UTF-8 \
-    USER=laravel \
-    ROOT=/var/www/html \
     APP_ENV=production \
-    COMPOSER_ALLOW_SUPERUSER=1 \
-    COMPOSER_FUND=0 \
-    COMPOSER_MAX_PARALLEL_HTTP=48 \
-    WITH_HORIZON=false \
-    WITH_SCHEDULER=false \
-    WITH_REVERB=false \
-    WITH_SSR=false
+    APP_DEBUG=false \
+    APP_BASE_PATH=/app \
+    SERVER_HOST=0.0.0.0 \
+    SERVER_PORT=8000 \
+    CONTAINER_MODE=app
 
-ENV XDG_CONFIG_HOME=${ROOT}/.config XDG_DATA_HOME=${ROOT}/.data
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl tzdata \
+    && ln -snf "/usr/share/zoneinfo/${TZ}" /etc/localtime \
+    && echo "${TZ}" > /etc/timezone \
+    && groupadd -g "${GROUP_ID}" laravel \
+    && useradd -m -u "${USER_ID}" -g "${GROUP_ID}" -s /bin/sh laravel \
+    && rm -rf /var/lib/apt/lists/*
 
-WORKDIR ${ROOT}
+WORKDIR /app
 
-SHELL ["/bin/sh", "-eou", "pipefail", "-c"]
+COPY --from=builder /usr/local/bin/notakrista-rust /usr/local/bin/notakrista-rust
+COPY --from=assets --chown=${USER_ID}:${GROUP_ID} /app/public ./public
+COPY --chown=${USER_ID}:${GROUP_ID} resources/views ./resources/views
+COPY --chown=${USER_ID}:${GROUP_ID} lang ./lang
 
-RUN ln -snf /usr/share/zoneinfo/${TZ} /etc/localtime \
-    && echo ${TZ} > /etc/timezone
+RUN mkdir -p storage/app storage/framework storage/logs \
+    && chown -R "${USER_ID}:${GROUP_ID}" /app \
+    && printf '#!/bin/sh\nset -eu\ncase "${CONTAINER_MODE:-app}" in\n  queue)\n    exec /usr/local/bin/notakrista-rust queue:work\n    ;;\n  scheduler)\n    exec /usr/local/bin/notakrista-rust schedule:work\n    ;;\n  *)\n    /usr/local/bin/notakrista-rust migrate --force\n    exec /usr/local/bin/notakrista-rust\n    ;;\nesac\n' > /usr/local/bin/start-container \
+    && chmod +x /usr/local/bin/start-container
 
-RUN apk update; \
-    apk upgrade; \
-    apk add --no-cache \
-    curl \
-    # wget \
-    # neovim \
-    tzdata \
-    # ncdu \
-    procps \
-    # unzip \
-    ca-certificates \
-    bash \
-    supervisor \
-    # libsodium-dev \
-    && curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr bash \
-    && install-php-extensions \
-    apcu \
-    # bz2 \
-    pcntl \
-    mbstring \
-    bcmath \
-    sockets \
-    pdo_pgsql \
-    opcache \
-    exif \
-    # pdo_mysql \
-    zip \
-    # uv \
-    intl \
-    gd \
-    redis \
-    # rdkafka \
-    # ffi \
-    # ldap \
-    && docker-php-source delete \
-    && rm -rf /var/cache/apk/* /tmp/* /var/tmp/*
-
-RUN arch="$(apk --print-arch)" \
-    && case "$arch" in \
-    armhf) _cronic_fname='supercronic-linux-arm' ;; \
-    aarch64) _cronic_fname='supercronic-linux-arm64' ;; \
-    x86_64) _cronic_fname='supercronic-linux-amd64' ;; \
-    x86) _cronic_fname='supercronic-linux-386' ;; \
-    *) echo >&2 "error: unsupported architecture: $arch"; exit 1 ;; \
-    esac \
-    && wget -q "https://github.com/aptible/supercronic/releases/download/v0.2.38/${_cronic_fname}" \
-    -O /usr/bin/supercronic \
-    && chmod +x /usr/bin/supercronic \
-    && mkdir -p /etc/supercronic \
-    && echo "*/1 * * * * php ${ROOT}/artisan schedule:run --no-interaction" > /etc/supercronic/laravel
-
-RUN addgroup -g ${GROUP_ID} ${USER} \
-    && adduser -D -G ${USER} -u ${USER_ID} -s /bin/sh ${USER}
-
-RUN cp ${PHP_INI_DIR}/php.ini-production ${PHP_INI_DIR}/php.ini
-
-COPY --link --from=vendor /usr/bin/composer /usr/bin/composer
-COPY --link deployment/supervisord.conf /etc/
-COPY --link deployment/supervisord.*.conf /etc/supervisor/conf.d/
-COPY --link deployment/start-container /usr/local/bin/start-container
-COPY --link deployment/healthcheck /usr/local/bin/healthcheck
-COPY --link deployment/php.ini ${PHP_INI_DIR}/conf.d/99-php.ini
-COPY --link composer.* ./
-RUN mkdir -p /tmp/opcache-file-cache && chmod 777 /tmp/opcache-file-cache
-
-RUN composer install \
-    --no-dev \
-    --no-interaction \
-    --no-autoloader \
-    --no-ansi \
-    --no-scripts \
-    --no-progress
-
-COPY --link package.json bun.lock* ./
-
-RUN bun install --frozen-lockfile
-
-COPY --link . .
-
-RUN mkdir -p \
-    storage/framework/sessions \
-    storage/framework/views \
-    storage/framework/cache \
-    storage/framework/testing \
-    storage/logs \
-    bootstrap/cache \
-    && chmod +x /usr/local/bin/start-container /usr/local/bin/healthcheck
-
-RUN composer dump-autoload \
-    --optimize \
-    --apcu \
-    --no-dev
-
-RUN bun run build
-
-RUN chown -R ${USER_ID}:${GROUP_ID} ${ROOT} \
-    && find / -perm /6000 -type f -exec chmod a-s {} + 2>/dev/null || true
-
-USER ${USER}
+USER laravel
 
 EXPOSE 8000
-EXPOSE 2019
-EXPOSE 8080
 
-ENTRYPOINT ["start-container"]
+ENTRYPOINT ["/usr/local/bin/start-container"]
 
-HEALTHCHECK --start-period=15s --interval=10s --timeout=5s --retries=3 CMD healthcheck || exit 1
+HEALTHCHECK --start-period=10s --interval=30s --timeout=5s --retries=3 \
+    CMD curl --fail --max-time 5 http://localhost:8000/up || exit 1

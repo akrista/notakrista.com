@@ -58,3 +58,8 @@ compose.yml
 /.data
 /openspec
 /.impeccable
+
+/target
+/.vite
+/bootstrap/ssr
+/.cargo/config.local.toml
