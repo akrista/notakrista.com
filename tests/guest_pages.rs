@@ -8,14 +8,6 @@ async fn core_public_pages_render_expected_inertia_components(app: Application) 
     app.get("/stats").await.assert_inertia().component("Stats");
     app.get("/todoticket").await.assert_inertia().component("Todoticket");
     app.get("/donations").await.assert_inertia().component("Donations");
-    app.get("/character")
-        .await
-        .assert_inertia()
-        .component("PendingSlice")
-        .equals("prodPath", "/character");
-    app.get("/inventory")
-        .await
-        .assert_inertia()
-        .component("PendingSlice")
-        .equals("prodPath", "/inventory");
+    app.get("/character").await.assert_inertia().component("Character");
+    app.get("/inventory").await.assert_inertia().component("Inventory");
 }

@@ -20,6 +20,33 @@ pub struct LanguageLine {
 
 impl LanguageLine {
     pub const HOME_PHRASES_GROUP: &'static str = "home_phrases";
+    pub const CATEGORIES_GROUP: &'static str = "categories";
+    pub const ITEMS_GROUP: &'static str = "items";
+
+    pub async fn group_map(group: &str) -> HashMap<String, HashMap<String, String>> {
+        let Ok(lines) = Self::query()
+            .filter(Self::group.eq(group) & Self::is_active.eq(true))
+            .get()
+            .await
+        else {
+            return HashMap::new();
+        };
+
+        lines.into_iter().map(|line| (line.key, line.text.0)).collect()
+    }
+
+    pub fn resolve_from_map(map: &HashMap<String, HashMap<String, String>>, key: &str, locale: &str) -> String {
+        let Some(entry) = map.get(key) else {
+            return String::new();
+        };
+
+        entry
+            .get(locale)
+            .filter(|val| !val.trim().is_empty())
+            .or_else(|| entry.get("en").filter(|val| !val.trim().is_empty()))
+            .cloned()
+            .unwrap_or_default()
+    }
 
     pub async fn active_phrases_by_locale(group: &str) -> BTreeMap<String, Vec<String>> {
         let locales = Locale::available_codes().await;

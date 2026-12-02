@@ -10,6 +10,8 @@ publish = false
 name = "app"
 
 [dependencies]
+aes = "0.9"
+cbc = { version = "0.2", features = ["alloc"] }
 laravel-rust = { version = "0.1", features = ["database-postgres", "redis", "sqs"] }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }

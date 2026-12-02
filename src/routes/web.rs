@@ -1,6 +1,6 @@
 use laravel::prelude::*;
 
-use crate::http::handlers::{donations, pages, welcome};
+use crate::http::handlers::{character, donations, inventory, pages, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -9,8 +9,8 @@ pub fn routes(route: &mut Router) {
     route.get("/stats", pages::stats);
     route.get("/todoticket", pages::todoticket);
     route.get("/donations", donations::show);
-    route.get("/character", pages::character);
-    route.get("/inventory", pages::inventory);
+    route.get("/character", character::show);
+    route.get("/inventory", inventory::show);
 
     route.fallback(async || laravel::abort(404));
 }
