@@ -31,6 +31,17 @@ yarn-error.log
 /.kiro
 /.junie
 /.github/skills
+/.github/copilot-instructions.md
+/.github/instructions/
+/.github/prompts/
+/.github/agents/
+/.windsurf*
+/.cursorrules
+/.clinerules
+/.roo
+/.cline
+/.aider*
+/.continue
 *mcp.json
 opencode.json
 AGENTS.md
@@ -43,4 +54,7 @@ _ide_helper*
 frankenphp
 frankenphp-worker.php
 compose.yml
-.impeccable/cache/
+/.config
+/.data
+/openspec
+/.impeccable
