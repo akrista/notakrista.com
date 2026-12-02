@@ -118,8 +118,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                             const active =
                                 item.href === '/admin'
                                     ? currentPath === '/admin'
-                                    : currentPath === item.href ||
-                                      currentPath.startsWith(`${item.href}/`);
+                                    : currentPath === item.href || currentPath.startsWith(`${item.href}/`);
                             return (
                                 <Link
                                     key={item.href}
@@ -147,13 +146,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-[var(--border)] bg-[var(--surface)] p-5 lg:flex">
                 <div className="flex flex-col gap-6">
                     <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
-                        <Link
-                            href="/admin"
-                            className="focus-ring-signature flex items-baseline gap-2"
-                        >
-                            <span className="text-2xl font-bold tracking-tight text-[var(--primary)]">
-                                nk.
-                            </span>
+                        <Link href="/admin" className="focus-ring-signature flex items-baseline gap-2">
+                            <span className="text-2xl font-bold tracking-tight text-[var(--primary)]">nk.</span>
                             <span className="font-mono text-sm font-medium tracking-wider text-[var(--muted)]">
                                 studio
                             </span>
@@ -172,12 +166,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                     {user && (
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex min-w-0 flex-col">
-                                <span className="truncate text-xs font-semibold text-[var(--ink)]">
-                                    {user.name}
-                                </span>
-                                <span className="truncate font-mono text-[10px] text-[var(--muted)]">
-                                    {user.email}
-                                </span>
+                                <span className="truncate text-xs font-semibold text-[var(--ink)]">{user.name}</span>
+                                <span className="truncate font-mono text-[10px] text-[var(--muted)]">{user.email}</span>
                             </div>
                             {user.has_two_factor && (
                                 <span className="rounded border border-[var(--accent)] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[var(--accent)]">

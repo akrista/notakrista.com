@@ -92,9 +92,7 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                                 className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-sm text-[var(--ink)]"
                             />
                             {profileForm.errors.username && (
-                                <span className="text-[var(--red)]">
-                                    {profileForm.errors.username}
-                                </span>
+                                <span className="text-[var(--red)]">{profileForm.errors.username}</span>
                             )}
                         </label>
 
@@ -128,9 +126,7 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                                 className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-sm text-[var(--ink)]"
                             />
                             {profileForm.errors.email && (
-                                <span className="text-[var(--red)]">
-                                    {profileForm.errors.email}
-                                </span>
+                                <span className="text-[var(--red)]">{profileForm.errors.email}</span>
                             )}
                         </label>
                     </div>
@@ -153,8 +149,8 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                     <div>
                         <h2 className="text-title text-[var(--ink)]">Change Password</h2>
                         <p className="font-mono text-xs text-[var(--muted)]">
-                            Rotating your password keeps this browser signed in and invalidates all
-                            other active sessions.
+                            Rotating your password keeps this browser signed in and invalidates all other active
+                            sessions.
                         </p>
                     </div>
 
@@ -165,15 +161,11 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                                 type="password"
                                 required
                                 value={passwordForm.data.current_password}
-                                onChange={(e) =>
-                                    passwordForm.setData('current_password', e.target.value)
-                                }
+                                onChange={(e) => passwordForm.setData('current_password', e.target.value)}
                                 className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-sm text-[var(--ink)]"
                             />
                             {passwordForm.errors.current_password && (
-                                <span className="text-[var(--red)]">
-                                    {passwordForm.errors.current_password}
-                                </span>
+                                <span className="text-[var(--red)]">{passwordForm.errors.current_password}</span>
                             )}
                         </label>
 
@@ -187,9 +179,7 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                                 className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-sm text-[var(--ink)]"
                             />
                             {passwordForm.errors.password && (
-                                <span className="text-[var(--red)]">
-                                    {passwordForm.errors.password}
-                                </span>
+                                <span className="text-[var(--red)]">{passwordForm.errors.password}</span>
                             )}
                         </label>
 
@@ -199,9 +189,7 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                                 type="password"
                                 required
                                 value={passwordForm.data.password_confirmation}
-                                onChange={(e) =>
-                                    passwordForm.setData('password_confirmation', e.target.value)
-                                }
+                                onChange={(e) => passwordForm.setData('password_confirmation', e.target.value)}
                                 className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-sm text-[var(--ink)]"
                             />
                         </label>
@@ -222,12 +210,9 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                 <div className="flex flex-col gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6">
                     <div className="flex items-center justify-between gap-2">
                         <div>
-                            <h2 className="text-title text-[var(--ink)]">
-                                Authenticator App (TOTP 2FA)
-                            </h2>
+                            <h2 className="text-title text-[var(--ink)]">Authenticator App (TOTP 2FA)</h2>
                             <p className="font-mono text-xs text-[var(--muted)]">
-                                RFC 6238 6-digit time-based codes + encrypted single-use recovery
-                                codes.
+                                RFC 6238 6-digit time-based codes + encrypted single-use recovery codes.
                             </p>
                         </div>
                         <span
@@ -274,9 +259,7 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                     {!twoFactor.enabled && twoFactor.pendingSecret && (
                         <form onSubmit={submitTotpConfirm} className="flex flex-col gap-4">
                             <div className="flex flex-col gap-2 rounded border border-[var(--border)] bg-[var(--surface-raised)] p-4 font-mono text-xs">
-                                <span className="text-[var(--muted)]">
-                                    Manual Setup Key (Base32):
-                                </span>
+                                <span className="text-[var(--muted)]">Manual Setup Key (Base32):</span>
                                 <code className="select-all text-sm font-bold tracking-wider text-[var(--primary)]">
                                     {twoFactor.pendingSecret}
                                 </code>
@@ -308,9 +291,7 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                                 </button>
                             </div>
                             {totpForm.errors.code && (
-                                <span className="font-mono text-xs text-[var(--red)]">
-                                    {totpForm.errors.code}
-                                </span>
+                                <span className="font-mono text-xs text-[var(--red)]">{totpForm.errors.code}</span>
                             )}
                         </form>
                     )}
@@ -319,15 +300,11 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                         <div className="flex flex-wrap items-center gap-3">
                             <span className="font-mono text-xs text-[var(--muted)]">
                                 Remaining recovery codes:{' '}
-                                <strong className="text-[var(--ink)]">
-                                    {twoFactor.recoveryCount}
-                                </strong>
+                                <strong className="text-[var(--ink)]">{twoFactor.recoveryCount}</strong>
                             </span>
                             <button
                                 type="button"
-                                onClick={() =>
-                                    router.post('/admin/profile/two-factor/recovery-codes')
-                                }
+                                onClick={() => router.post('/admin/profile/two-factor/recovery-codes')}
                                 className="focus-ring-signature rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 font-mono text-xs text-[var(--ink)] hover:border-[var(--primary)]"
                             >
                                 Regenerate Recovery Codes

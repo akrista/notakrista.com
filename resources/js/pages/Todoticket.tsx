@@ -199,9 +199,7 @@ export default function Todoticket() {
                                         </span>
                                         <span
                                             className={`font-bold font-mono ${
-                                                statement.restante > 0
-                                                    ? 'text-[var(--blue)]'
-                                                    : 'text-[var(--muted)]'
+                                                statement.restante > 0 ? 'text-[var(--blue)]' : 'text-[var(--muted)]'
                                             }`}
                                         >
                                             Bs. {formatCurrency(statement.restante)}

@@ -20,9 +20,7 @@ export default function TwoFactorChallenge() {
                     <div className="flex flex-col gap-1 border-b border-[var(--border)] pb-4">
                         <div className="flex items-baseline gap-2">
                             <span className="text-2xl font-bold text-[var(--primary)]">nk.</span>
-                            <span className="font-mono text-sm text-[var(--muted)]">
-                                2fa verification
-                            </span>
+                            <span className="font-mono text-sm text-[var(--muted)]">2fa verification</span>
                         </div>
                         <p className="font-mono text-xs text-[var(--muted)]">
                             Enter the 6-digit code from your authenticator app or a recovery code.
@@ -31,10 +29,7 @@ export default function TwoFactorChallenge() {
 
                     <form onSubmit={submit} className="flex flex-col gap-4">
                         <div className="flex flex-col gap-1.5">
-                            <label
-                                htmlFor="code"
-                                className="font-mono text-xs uppercase text-[var(--muted)]"
-                            >
+                            <label htmlFor="code" className="font-mono text-xs uppercase text-[var(--muted)]">
                                 Authenticator or Recovery Code
                             </label>
                             <input
@@ -48,11 +43,7 @@ export default function TwoFactorChallenge() {
                                 onChange={(e) => setData('code', e.target.value)}
                                 className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm tracking-widest text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
                             />
-                            {errors.code && (
-                                <span className="font-mono text-xs text-[var(--red)]">
-                                    {errors.code}
-                                </span>
-                            )}
+                            {errors.code && <span className="font-mono text-xs text-[var(--red)]">{errors.code}</span>}
                         </div>
 
                         <button

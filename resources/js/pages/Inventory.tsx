@@ -91,14 +91,7 @@ interface InventoryProps {
 type InventoryTab = 'items' | 'yugioh' | 'mtg' | 'warframe';
 type YgoCategoryFilter = 'all' | 'monster' | 'spell' | 'trap' | 'extra';
 type YgoStatusFilter = 'all' | 'available' | 'sold';
-type YgoSort =
-    | 'name_asc'
-    | 'name_desc'
-    | 'price_desc'
-    | 'price_asc'
-    | 'quantity_desc'
-    | 'setcode'
-    | 'rarity';
+type YgoSort = 'name_asc' | 'name_desc' | 'price_desc' | 'price_asc' | 'quantity_desc' | 'setcode' | 'rarity';
 type WfCategoryFilter = 'all' | 'warframes' | 'weapons' | 'mods' | 'relics';
 
 function rarityBarClass(rarity: string | undefined | null): string {
@@ -139,13 +132,7 @@ function parsePrice(value: string | null | undefined): number {
     return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export default function Inventory({
-    items,
-    initialItemId,
-    mtgCards,
-    yugiohCards,
-    warframeData,
-}: InventoryProps) {
+export default function Inventory({ items, initialItemId, mtgCards, yugiohCards, warframeData }: InventoryProps) {
     const { language } = useBenchPreferences();
 
     const itemEntries = useMemo(() => Object.entries(items), [items]);
@@ -155,9 +142,7 @@ export default function Inventory({
     );
     const [selectedMtgId, setSelectedMtgId] = useState<string | null>(mtgCards[0]?.id ?? null);
     const [selectedYgoId, setSelectedYgoId] = useState<string | null>(yugiohCards[0]?.id ?? null);
-    const [selectedWfId, setSelectedWfId] = useState<number | null>(
-        warframeData?.items[0]?.id ?? null,
-    );
+    const [selectedWfId, setSelectedWfId] = useState<number | null>(warframeData?.items[0]?.id ?? null);
 
     const [mtgSearch, setMtgSearch] = useState('');
 
@@ -251,16 +236,12 @@ export default function Inventory({
 
             if (ygoCategoryFilter !== 'all') {
                 const typeStr = `${c.type ?? ''} ${c.frame_type ?? ''}`.toLowerCase();
-                const isExtra = ['fusion', 'synchro', 'xyz', 'link'].some((t) =>
-                    typeStr.includes(t),
-                );
+                const isExtra = ['fusion', 'synchro', 'xyz', 'link'].some((t) => typeStr.includes(t));
                 if (ygoCategoryFilter === 'monster') {
                     if (
                         isExtra ||
                         (!typeStr.includes('monster') &&
-                            !['normal', 'effect', 'ritual', 'pendulum'].includes(
-                                c.frame_type ?? '',
-                            ))
+                            !['normal', 'effect', 'ritual', 'pendulum'].includes(c.frame_type ?? ''))
                     ) {
                         return false;
                     }
@@ -493,9 +474,7 @@ export default function Inventory({
                             <div className="flex flex-col gap-4">
                                 <div className="flex flex-col gap-1">
                                     <h2 className="text-title text-[var(--ink)]">
-                                        {language === 'es'
-                                            ? 'Inventario Unificado'
-                                            : 'Unified Inventory'}
+                                        {language === 'es' ? 'Inventario Unificado' : 'Unified Inventory'}
                                     </h2>
                                     <p className="text-mono text-[10px] text-[var(--muted)]">
                                         {language === 'es'
@@ -523,9 +502,7 @@ export default function Inventory({
                                                         item.rarity,
                                                     )}`}
                                                 />
-                                                <span className="text-2xl sm:text-3xl">
-                                                    {item.icon || '📦'}
-                                                </span>
+                                                <span className="text-2xl sm:text-3xl">{item.icon || '📦'}</span>
                                                 <span className="mt-1 w-full truncate px-1 text-center font-mono text-[9px] leading-tight">
                                                     {language === 'es' ? item.name_es : item.name}
                                                 </span>
@@ -550,9 +527,7 @@ export default function Inventory({
                             <div className="flex flex-col gap-4">
                                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                                     <div className="flex flex-col gap-1">
-                                        <h2 className="text-title text-[var(--ink)]">
-                                            Magic: The Gathering
-                                        </h2>
+                                        <h2 className="text-title text-[var(--ink)]">Magic: The Gathering</h2>
                                         <p className="text-mono text-[10px] text-[var(--muted)]">
                                             {language === 'es'
                                                 ? 'Haz clic en cualquier carta para ver sus estadísticas de Scryfall e ilustración.'
@@ -564,9 +539,7 @@ export default function Inventory({
                                             type="text"
                                             value={mtgSearch}
                                             onChange={(e) => setMtgSearch(e.target.value)}
-                                            placeholder={
-                                                language === 'es' ? 'Buscar MTG...' : 'Search MTG...'
-                                            }
+                                            placeholder={language === 'es' ? 'Buscar MTG...' : 'Search MTG...'}
                                             className="w-full rounded border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--ink)] transition-all focus:border-[var(--primary)] focus:outline-none"
                                         />
                                     </div>
@@ -642,8 +615,7 @@ export default function Inventory({
                                             <h2 className="text-title flex items-center gap-2 text-[var(--ink)]">
                                                 <span>Yu-Gi-Oh!</span>
                                                 <span className="text-mono text-xs font-normal text-[var(--muted)]">
-                                                    ({ygoStats.totalQuantity} cards /{' '}
-                                                    {ygoStats.uniqueCount} unique)
+                                                    ({ygoStats.totalQuantity} cards / {ygoStats.uniqueCount} unique)
                                                 </span>
                                             </h2>
                                             <p className="text-mono text-[10px] text-[var(--muted)]">
@@ -761,9 +733,7 @@ export default function Inventory({
                                                     className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-2 py-1 font-mono text-[11px] text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
                                                 >
                                                     <option value="all">
-                                                        {language === 'es'
-                                                            ? 'Todas las Rarezas'
-                                                            : 'All Rarities'}
+                                                        {language === 'es' ? 'Todas las Rarezas' : 'All Rarities'}
                                                     </option>
                                                     {availableYgoRarities.map((rarity) => (
                                                         <option key={rarity} value={rarity}>
@@ -775,35 +745,25 @@ export default function Inventory({
                                                 <select
                                                     value={ygoStatusFilter}
                                                     onChange={(e) => {
-                                                        setYgoStatusFilter(
-                                                            e.target.value as YgoStatusFilter,
-                                                        );
+                                                        setYgoStatusFilter(e.target.value as YgoStatusFilter);
                                                         setYgoPage(1);
                                                     }}
                                                     className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-2 py-1 font-mono text-[11px] text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
                                                 >
                                                     <option value="all">
-                                                        {language === 'es'
-                                                            ? 'Todos los Estados'
-                                                            : 'All Status'}
+                                                        {language === 'es' ? 'Todos los Estados' : 'All Status'}
                                                     </option>
                                                     <option value="available">
-                                                        {language === 'es'
-                                                            ? 'Solo Disponibles'
-                                                            : 'Available Only'}
+                                                        {language === 'es' ? 'Solo Disponibles' : 'Available Only'}
                                                     </option>
                                                     <option value="sold">
-                                                        {language === 'es'
-                                                            ? 'Solo Vendidas'
-                                                            : 'Sold Only'}
+                                                        {language === 'es' ? 'Solo Vendidas' : 'Sold Only'}
                                                     </option>
                                                 </select>
 
                                                 <select
                                                     value={ygoSort}
-                                                    onChange={(e) =>
-                                                        setYgoSort(e.target.value as YgoSort)
-                                                    }
+                                                    onChange={(e) => setYgoSort(e.target.value as YgoSort)}
                                                     className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-2 py-1 font-mono text-[11px] text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
                                                 >
                                                     <option value="name_asc">
@@ -827,9 +787,7 @@ export default function Inventory({
                                                             : 'Sort: Price (Low-High)'}
                                                     </option>
                                                     <option value="quantity_desc">
-                                                        {language === 'es'
-                                                            ? 'Ordenar: Cantidad'
-                                                            : 'Sort: Quantity'}
+                                                        {language === 'es' ? 'Ordenar: Cantidad' : 'Sort: Quantity'}
                                                     </option>
                                                     <option value="setcode">
                                                         {language === 'es'
@@ -837,9 +795,7 @@ export default function Inventory({
                                                             : 'Sort: Set Code'}
                                                     </option>
                                                     <option value="rarity">
-                                                        {language === 'es'
-                                                            ? 'Ordenar: Rareza'
-                                                            : 'Sort: Rarity'}
+                                                        {language === 'es' ? 'Ordenar: Rareza' : 'Sort: Rarity'}
                                                     </option>
                                                 </select>
                                             </div>
@@ -857,9 +813,7 @@ export default function Inventory({
                                                     <option value={20}>20 / pg</option>
                                                     <option value={50}>50 / pg</option>
                                                     <option value={9999}>
-                                                        {language === 'es'
-                                                            ? 'Mostrar Todo'
-                                                            : 'Show All'}
+                                                        {language === 'es' ? 'Mostrar Todo' : 'Show All'}
                                                     </option>
                                                 </select>
 
@@ -873,9 +827,7 @@ export default function Inventory({
                                                                 : 'bg-[var(--surface-raised)] text-[var(--muted)] hover:text-[var(--ink)]'
                                                         }`}
                                                         aria-label={
-                                                            language === 'es'
-                                                                ? 'Vista Cuadrícula'
-                                                                : 'Grid View'
+                                                            language === 'es' ? 'Vista Cuadrícula' : 'Grid View'
                                                         }
                                                         title="Grid View"
                                                     >
@@ -889,11 +841,7 @@ export default function Inventory({
                                                                 ? 'bg-[var(--primary)] font-bold text-[var(--primary-ink)]'
                                                                 : 'bg-[var(--surface-raised)] text-[var(--muted)] hover:text-[var(--ink)]'
                                                         }`}
-                                                        aria-label={
-                                                            language === 'es'
-                                                                ? 'Vista Lista'
-                                                                : 'List View'
-                                                        }
+                                                        aria-label={language === 'es' ? 'Vista Lista' : 'List View'}
                                                         title="List View"
                                                     >
                                                         ☰
@@ -946,9 +894,7 @@ export default function Inventory({
 
                                                     {card.is_sold && (
                                                         <span className="absolute bottom-1 left-1 z-10 rounded-sm border border-[var(--red)] bg-[var(--red)] px-1 font-mono text-[7px] font-bold text-white">
-                                                            {language === 'es'
-                                                                ? 'VENDIDO'
-                                                                : 'SOLD'}
+                                                            {language === 'es' ? 'VENDIDO' : 'SOLD'}
                                                         </span>
                                                     )}
                                                 </button>
@@ -968,9 +914,7 @@ export default function Inventory({
                                                     onClick={resetYgoFilters}
                                                     className="focus-ring-signature mt-1 rounded border border-[var(--primary)] px-3 py-1 font-mono text-[10px] uppercase text-[var(--primary)] transition-all hover:bg-[var(--primary)] hover:text-[var(--primary-ink)]"
                                                 >
-                                                    {language === 'es'
-                                                        ? 'Limpiar Filtros'
-                                                        : 'Clear Filters'}
+                                                    {language === 'es' ? 'Limpiar Filtros' : 'Clear Filters'}
                                                 </button>
                                             </div>
                                         )}
@@ -1020,9 +964,7 @@ export default function Inventory({
                                                                 {card.type && (
                                                                     <>
                                                                         <span>•</span>
-                                                                        <span className="truncate">
-                                                                            {card.type}
-                                                                        </span>
+                                                                        <span className="truncate">{card.type}</span>
                                                                     </>
                                                                 )}
                                                             </div>
@@ -1033,9 +975,7 @@ export default function Inventory({
                                                         <span className="rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px] text-[var(--muted)]">
                                                             {card.rarity || 'Common'}
                                                         </span>
-                                                        <span className="text-[var(--ink)]">
-                                                            x{card.quantity}
-                                                        </span>
+                                                        <span className="text-[var(--ink)]">x{card.quantity}</span>
                                                         <span className="font-bold text-[var(--accent)]">
                                                             {displayPrice
                                                                 ? `$${parsePrice(displayPrice).toFixed(2)}`
@@ -1068,9 +1008,7 @@ export default function Inventory({
                                                     onClick={resetYgoFilters}
                                                     className="focus-ring-signature mt-1 rounded border border-[var(--primary)] px-3 py-1 font-mono text-[10px] uppercase text-[var(--primary)] transition-all hover:bg-[var(--primary)] hover:text-[var(--primary-ink)]"
                                                 >
-                                                    {language === 'es'
-                                                        ? 'Limpiar Filtros'
-                                                        : 'Clear Filters'}
+                                                    {language === 'es' ? 'Limpiar Filtros' : 'Clear Filters'}
                                                 </button>
                                             </div>
                                         )}
@@ -1081,17 +1019,11 @@ export default function Inventory({
                                 {filteredYgo.length > ygoPageSize && ygoPageSize < 9999 && (
                                     <div className="mt-2 flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-4 sm:flex-row">
                                         <span className="text-mono text-[10px] text-[var(--muted)]">
-                                            {language === 'es'
-                                                ? 'Mostrando página '
-                                                : 'Showing page '}
-                                            <span className="font-bold text-[var(--ink)]">
-                                                {ygoPage}
-                                            </span>
+                                            {language === 'es' ? 'Mostrando página ' : 'Showing page '}
+                                            <span className="font-bold text-[var(--ink)]">{ygoPage}</span>
                                             {language === 'es' ? ' de ' : ' of '}
-                                            <span className="font-bold text-[var(--ink)]">
-                                                {totalYgoPages}
-                                            </span>{' '}
-                                            ({filteredYgo.length} cards)
+                                            <span className="font-bold text-[var(--ink)]">{totalYgoPages}</span> (
+                                            {filteredYgo.length} cards)
                                         </span>
                                         <div className="flex items-center gap-2">
                                             <button
@@ -1100,8 +1032,7 @@ export default function Inventory({
                                                 onClick={() => {
                                                     const next = Math.max(1, ygoPage - 1);
                                                     setYgoPage(next);
-                                                    const first =
-                                                        filteredYgo[(next - 1) * ygoPageSize];
+                                                    const first = filteredYgo[(next - 1) * ygoPageSize];
                                                     if (first) {
                                                         setSelectedYgoId(first.id);
                                                     }
@@ -1121,13 +1052,9 @@ export default function Inventory({
                                                 type="button"
                                                 disabled={ygoPage >= totalYgoPages}
                                                 onClick={() => {
-                                                    const next = Math.min(
-                                                        totalYgoPages,
-                                                        ygoPage + 1,
-                                                    );
+                                                    const next = Math.min(totalYgoPages, ygoPage + 1);
                                                     setYgoPage(next);
-                                                    const first =
-                                                        filteredYgo[(next - 1) * ygoPageSize];
+                                                    const first = filteredYgo[(next - 1) * ygoPageSize];
                                                     if (first) {
                                                         setSelectedYgoId(first.id);
                                                     }
@@ -1154,9 +1081,7 @@ export default function Inventory({
                                         <div className="flex flex-col items-start justify-between gap-4 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-center">
                                             <div className="flex items-center gap-3">
                                                 <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] font-mono text-xl font-semibold text-[var(--primary)]">
-                                                    {(
-                                                        warframeData.account_name?.charAt(0) || 'W'
-                                                    ).toUpperCase()}
+                                                    {(warframeData.account_name?.charAt(0) || 'W').toUpperCase()}
                                                 </div>
                                                 <div className="flex flex-col">
                                                     <div className="flex items-center gap-2">
@@ -1227,13 +1152,10 @@ export default function Inventory({
                                             </div>
                                             <div className="flex flex-col rounded-md border border-[var(--border)] bg-[var(--surface-raised)] p-3">
                                                 <span className="text-mono text-[10px] uppercase text-[var(--muted)]">
-                                                    {language === 'es'
-                                                        ? 'Trazas del Vacío'
-                                                        : 'Void Traces'}
+                                                    {language === 'es' ? 'Trazas del Vacío' : 'Void Traces'}
                                                 </span>
                                                 <span className="font-mono text-sm font-semibold text-[var(--accent)]">
-                                                    ⚡{' '}
-                                                    {(warframeData.void_traces || 0).toLocaleString()}
+                                                    ⚡ {(warframeData.void_traces || 0).toLocaleString()}
                                                 </span>
                                             </div>
                                             <div className="flex flex-col rounded-md border border-[var(--border)] bg-[var(--surface-raised)] p-3">
@@ -1391,12 +1313,8 @@ export default function Inventory({
                                         {filteredWarframeItems.length > wfPageSize && (
                                             <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--border)] pt-4 sm:flex-row">
                                                 <span className="text-mono text-[10px] text-[var(--muted)]">
-                                                    {language === 'es'
-                                                        ? 'Mostrando página '
-                                                        : 'Showing page '}
-                                                    <span className="font-bold text-[var(--ink)]">
-                                                        {wfPage}
-                                                    </span>
+                                                    {language === 'es' ? 'Mostrando página ' : 'Showing page '}
+                                                    <span className="font-bold text-[var(--ink)]">{wfPage}</span>
                                                     {language === 'es' ? ' de ' : ' of '}
                                                     <span className="font-bold text-[var(--ink)]">
                                                         {totalWfPages}
@@ -1407,9 +1325,7 @@ export default function Inventory({
                                                     <button
                                                         type="button"
                                                         disabled={wfPage <= 1}
-                                                        onClick={() =>
-                                                            setWfPage(Math.max(1, wfPage - 1))
-                                                        }
+                                                        onClick={() => setWfPage(Math.max(1, wfPage - 1))}
                                                         className={`rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1 font-mono text-[10px] uppercase text-[var(--muted)] transition-all ${
                                                             wfPage <= 1
                                                                 ? 'cursor-not-allowed opacity-40'
@@ -1424,11 +1340,7 @@ export default function Inventory({
                                                     <button
                                                         type="button"
                                                         disabled={wfPage >= totalWfPages}
-                                                        onClick={() =>
-                                                            setWfPage(
-                                                                Math.min(totalWfPages, wfPage + 1),
-                                                            )
-                                                        }
+                                                        onClick={() => setWfPage(Math.min(totalWfPages, wfPage + 1))}
                                                         className={`rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1 font-mono text-[10px] uppercase text-[var(--muted)] transition-all ${
                                                             wfPage >= totalWfPages
                                                                 ? 'cursor-not-allowed opacity-40'
@@ -1462,9 +1374,7 @@ export default function Inventory({
                                 {language === 'es' ? 'Inspección' : 'Inspection'}
                             </h2>
                             <p className="text-mono text-[10px] text-[var(--muted)]">
-                                {language === 'es'
-                                    ? 'Atributos y detalles del lore.'
-                                    : 'Attributes & details lore.'}
+                                {language === 'es' ? 'Atributos y detalles del lore.' : 'Attributes & details lore.'}
                             </p>
                         </div>
 
@@ -1474,9 +1384,7 @@ export default function Inventory({
                                 <div className="flex flex-col gap-1 border-b border-[var(--border)] pb-4">
                                     <div className="flex items-center justify-between gap-2">
                                         <h3 className="text-xl font-bold text-[var(--ink)]">
-                                            {language === 'es'
-                                                ? selectedItem.name_es
-                                                : selectedItem.name}
+                                            {language === 'es' ? selectedItem.name_es : selectedItem.name}
                                         </h3>
                                         <span
                                             className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase ${rarityBadgeClasses(
@@ -1486,21 +1394,15 @@ export default function Inventory({
                                             {selectedItem.rarity}
                                         </span>
                                     </div>
-                                    <span className="text-mono text-xs text-[var(--muted)]">
-                                        {selectedItem.type}
-                                    </span>
+                                    <span className="text-mono text-xs text-[var(--muted)]">{selectedItem.type}</span>
                                 </div>
 
                                 <div className="flex flex-col gap-2">
                                     <span className="text-mono text-[10px] uppercase text-[var(--muted)]">
-                                        {language === 'es'
-                                            ? 'Descripción del Lore'
-                                            : 'Lore Description'}
+                                        {language === 'es' ? 'Descripción del Lore' : 'Lore Description'}
                                     </span>
                                     <p className="text-body text-sm italic text-[var(--ink)]">
-                                        {language === 'es'
-                                            ? selectedItem.desc_es
-                                            : selectedItem.desc}
+                                        {language === 'es' ? selectedItem.desc_es : selectedItem.desc}
                                     </p>
                                 </div>
 
@@ -1527,9 +1429,7 @@ export default function Inventory({
                                         <span className="text-[var(--ink)]">1.5 kg</span>
                                     </div>
                                     <div>
-                                        <span>
-                                            {language === 'es' ? 'Ranura: Bolsa' : 'Slot: Bag'}
-                                        </span>
+                                        <span>{language === 'es' ? 'Ranura: Bolsa' : 'Slot: Bag'}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1579,30 +1479,20 @@ export default function Inventory({
 
                                     <div className="text-mono grid grid-cols-2 gap-2 text-xs">
                                         <div className="text-[var(--muted)]">Set:</div>
-                                        <div className="uppercase text-[var(--ink)]">
-                                            {selectedMtg.set}
-                                        </div>
+                                        <div className="uppercase text-[var(--ink)]">{selectedMtg.set}</div>
 
                                         <div className="text-[var(--muted)]">Number:</div>
-                                        <div className="text-[var(--ink)]">
-                                            #{selectedMtg.number}
-                                        </div>
+                                        <div className="text-[var(--ink)]">#{selectedMtg.number}</div>
 
                                         <div className="text-[var(--muted)]">Rarity:</div>
-                                        <div className="capitalize text-[var(--ink)]">
-                                            {selectedMtg.rarity ?? '-'}
-                                        </div>
+                                        <div className="capitalize text-[var(--ink)]">{selectedMtg.rarity ?? '-'}</div>
 
                                         <div className="text-[var(--muted)]">Quantity:</div>
-                                        <div className="text-[var(--ink)]">
-                                            {selectedMtg.quantity}
-                                        </div>
+                                        <div className="text-[var(--ink)]">{selectedMtg.quantity}</div>
 
                                         <div className="text-[var(--muted)]">Price (USD):</div>
                                         <div className="font-bold text-[var(--accent)]">
-                                            {selectedMtg.price
-                                                ? `$${parsePrice(selectedMtg.price).toFixed(2)}`
-                                                : '-'}
+                                            {selectedMtg.price ? `$${parsePrice(selectedMtg.price).toFixed(2)}` : '-'}
                                         </div>
 
                                         <div className="text-[var(--muted)]">Status:</div>
@@ -1669,25 +1559,17 @@ export default function Inventory({
 
                                     <div className="text-mono grid grid-cols-2 gap-2 text-xs">
                                         <div className="text-[var(--muted)]">Code:</div>
-                                        <div className="font-bold text-[var(--ink)]">
-                                            {selectedYgo.setcode}
-                                        </div>
+                                        <div className="font-bold text-[var(--ink)]">{selectedYgo.setcode}</div>
 
                                         <div className="text-[var(--muted)]">Rarity:</div>
-                                        <div className="text-[var(--ink)]">
-                                            {selectedYgo.rarity || 'Common'}
-                                        </div>
+                                        <div className="text-[var(--ink)]">{selectedYgo.rarity || 'Common'}</div>
 
                                         <div className="text-[var(--muted)]">Quantity:</div>
-                                        <div className="text-[var(--ink)]">
-                                            {selectedYgo.quantity}
-                                        </div>
+                                        <div className="text-[var(--ink)]">{selectedYgo.quantity}</div>
 
                                         <div className="text-[var(--muted)]">Set Price:</div>
                                         <div className="font-bold text-[var(--accent)]">
-                                            {selectedYgo.price
-                                                ? `$${parsePrice(selectedYgo.price).toFixed(2)}`
-                                                : '-'}
+                                            {selectedYgo.price ? `$${parsePrice(selectedYgo.price).toFixed(2)}` : '-'}
                                         </div>
 
                                         <div className="text-[var(--muted)]">Card Price (TCG):</div>
@@ -1703,10 +1585,8 @@ export default function Inventory({
                                                 <div className="font-bold text-[var(--accent)]">
                                                     $
                                                     {(
-                                                        parsePrice(
-                                                            selectedYgo.card_price ??
-                                                                selectedYgo.price,
-                                                        ) * selectedYgo.quantity
+                                                        parsePrice(selectedYgo.card_price ?? selectedYgo.price) *
+                                                        selectedYgo.quantity
                                                     ).toFixed(2)}
                                                 </div>
                                             </>
@@ -1733,9 +1613,7 @@ export default function Inventory({
                                     {selectedYgo.name && (
                                         <div className="flex flex-col gap-2 border-t border-[var(--border)] pt-3">
                                             <span className="text-mono text-[9px] uppercase text-[var(--muted)]">
-                                                {language === 'es'
-                                                    ? 'Enlaces de Base de Datos'
-                                                    : 'Database Links'}
+                                                {language === 'es' ? 'Enlaces de Base de Datos' : 'Database Links'}
                                             </span>
                                             <div className="flex flex-wrap gap-2">
                                                 <a
@@ -1780,15 +1658,11 @@ export default function Inventory({
                                                     className="h-full w-full object-contain"
                                                 />
                                             ) : (
-                                                <span className="font-mono text-sm text-[var(--muted)]">
-                                                    ❖
-                                                </span>
+                                                <span className="font-mono text-sm text-[var(--muted)]">❖</span>
                                             )}
                                         </div>
                                         <div className="flex flex-col">
-                                            <h3 className="text-lg font-bold text-[var(--ink)]">
-                                                {selectedWf.name}
-                                            </h3>
+                                            <h3 className="text-lg font-bold text-[var(--ink)]">{selectedWf.name}</h3>
                                             <span className="text-mono break-all text-[10px] text-[var(--muted)]">
                                                 {selectedWf.item_type}
                                             </span>
@@ -1800,9 +1674,7 @@ export default function Inventory({
                                 </div>
 
                                 {selectedWf.description && (
-                                    <p className="text-body text-xs text-[var(--ink)]">
-                                        {selectedWf.description}
-                                    </p>
+                                    <p className="text-body text-xs text-[var(--ink)]">{selectedWf.description}</p>
                                 )}
 
                                 <div className="text-mono grid grid-cols-2 gap-2 text-xs">
@@ -1821,18 +1693,14 @@ export default function Inventory({
                                     {selectedWf.xp > 0 && (
                                         <>
                                             <div className="text-[var(--muted)]">Affinity (XP):</div>
-                                            <div className="text-[var(--ink)]">
-                                                {selectedWf.xp.toLocaleString()}
-                                            </div>
+                                            <div className="text-[var(--ink)]">{selectedWf.xp.toLocaleString()}</div>
                                         </>
                                     )}
 
                                     {selectedWf.formas > 0 && (
                                         <>
                                             <div className="text-[var(--muted)]">Formas:</div>
-                                            <div className="text-[var(--accent)]">
-                                                {selectedWf.formas}
-                                            </div>
+                                            <div className="text-[var(--accent)]">{selectedWf.formas}</div>
                                         </>
                                     )}
 
@@ -1840,8 +1708,7 @@ export default function Inventory({
                                         <>
                                             <div className="text-[var(--muted)]">Fusion Rank:</div>
                                             <div className="text-[var(--ink)]">
-                                                {selectedWf.fusion_rank}/
-                                                {selectedWf.max_fusion_rank ?? 10}
+                                                {selectedWf.fusion_rank}/{selectedWf.max_fusion_rank ?? 10}
                                             </div>
                                         </>
                                     )}
@@ -1909,9 +1776,7 @@ export default function Inventory({
                                 alt={selectedYgo?.name ?? 'Card Large View'}
                                 className="max-h-[75vh] w-auto rounded-md border border-[var(--border)] object-contain"
                             />
-                            <span className="text-mono text-xs text-[var(--muted)]">
-                                {selectedYgo?.name ?? ''}
-                            </span>
+                            <span className="text-mono text-xs text-[var(--muted)]">{selectedYgo?.name ?? ''}</span>
                         </div>
                     </div>
                 )}

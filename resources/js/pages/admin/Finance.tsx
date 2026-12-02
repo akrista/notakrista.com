@@ -182,9 +182,7 @@ export default function Finance({
 
     const submitCat = (e: FormEvent) => {
         e.preventDefault();
-        const url = editingId
-            ? `/admin/transaction-categories/${editingId}`
-            : '/admin/transaction-categories';
+        const url = editingId ? `/admin/transaction-categories/${editingId}` : '/admin/transaction-categories';
         catForm.post(url, { onSuccess: () => setModalOpen(false) });
     };
 
@@ -235,16 +233,10 @@ export default function Finance({
                                         <td className="px-4 py-3 font-sans font-semibold text-[var(--ink)]">
                                             {acc.icon} {acc.name}
                                         </td>
-                                        <td className="px-4 py-3 uppercase text-[var(--muted)]">
-                                            {acc.type}
-                                        </td>
+                                        <td className="px-4 py-3 uppercase text-[var(--muted)]">{acc.type}</td>
                                         <td className="px-4 py-3">{acc.currency}</td>
-                                        <td className="px-4 py-3 text-right">
-                                            ${acc.opening_balance}
-                                        </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {acc.has_donation_info ? '✓' : '—'}
-                                        </td>
+                                        <td className="px-4 py-3 text-right">${acc.opening_balance}</td>
+                                        <td className="px-4 py-3 text-center">{acc.has_donation_info ? '✓' : '—'}</td>
                                         <td className="px-4 py-3 text-center">
                                             {acc.is_active ? (
                                                 <span className="text-[var(--accent)]">Yes</span>
@@ -268,18 +260,13 @@ export default function Finance({
                                                         is_active: acc.is_active,
                                                         notes: acc.notes ?? '',
                                                         donation_url: acc.donation_url ?? '',
-                                                        donation_address:
-                                                            acc.donation_address ?? '',
-                                                        donation_account_number:
-                                                            acc.donation_account_number ?? '',
+                                                        donation_address: acc.donation_address ?? '',
+                                                        donation_account_number: acc.donation_account_number ?? '',
                                                         donation_aba: acc.donation_aba ?? '',
                                                         donation_swift: acc.donation_swift ?? '',
-                                                        donation_id_cedula:
-                                                            acc.donation_id_cedula ?? '',
-                                                        donation_instructions:
-                                                            acc.donation_instructions ?? '',
-                                                        donation_qr_image:
-                                                            acc.donation_qr_image ?? '',
+                                                        donation_id_cedula: acc.donation_id_cedula ?? '',
+                                                        donation_instructions: acc.donation_instructions ?? '',
+                                                        donation_qr_image: acc.donation_qr_image ?? '',
                                                     });
                                                     setModalOpen(true);
                                                 }}
@@ -289,9 +276,7 @@ export default function Finance({
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.delete(`/admin/accounts/${acc.id}`)
-                                                }
+                                                onClick={() => router.delete(`/admin/accounts/${acc.id}`)}
                                                 className="text-[var(--red)] hover:underline"
                                             >
                                                 Archive
@@ -356,10 +341,7 @@ export default function Finance({
                                 </thead>
                                 <tbody className="divide-y divide-[var(--border)]">
                                     {transactions.map((t) => (
-                                        <tr
-                                            key={t.id}
-                                            className="hover:bg-[var(--surface-raised)]"
-                                        >
+                                        <tr key={t.id} className="hover:bg-[var(--surface-raised)]">
                                             <td className="px-4 py-3">{t.occurred_on}</td>
                                             <td className="px-4 py-3">{t.account_name}</td>
                                             <td className="px-4 py-3 font-sans">
@@ -381,16 +363,12 @@ export default function Finance({
                                                     {t.direction}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3 text-right font-semibold">
-                                                ${t.amount}
-                                            </td>
+                                            <td className="px-4 py-3 text-right font-semibold">${t.amount}</td>
                                             <td className="px-4 py-3 text-center">
                                                 <button
                                                     type="button"
                                                     onClick={() =>
-                                                        router.post(
-                                                            `/admin/transactions/${t.id}/toggle-posted`,
-                                                        )
+                                                        router.post(`/admin/transactions/${t.id}/toggle-posted`)
                                                     }
                                                     className={`rounded border px-2 py-0.5 text-[10px] ${
                                                         t.posted_at
@@ -401,9 +379,7 @@ export default function Finance({
                                                     {t.posted_at ? 'Posted' : 'Pending'}
                                                 </button>
                                             </td>
-                                            <td className="px-4 py-3 text-center">
-                                                {t.is_public ? 'Yes' : 'No'}
-                                            </td>
+                                            <td className="px-4 py-3 text-center">{t.is_public ? 'Yes' : 'No'}</td>
                                             <td className="flex justify-end gap-2 px-4 py-3">
                                                 <button
                                                     type="button"
@@ -428,9 +404,7 @@ export default function Finance({
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    onClick={() =>
-                                                        router.delete(`/admin/transactions/${t.id}`)
-                                                    }
+                                                    onClick={() => router.delete(`/admin/transactions/${t.id}`)}
                                                     className="text-[var(--red)] hover:underline"
                                                 >
                                                     Delete
@@ -440,10 +414,7 @@ export default function Finance({
                                     ))}
                                     {transactions.length === 0 && (
                                         <tr>
-                                            <td
-                                                colSpan={8}
-                                                className="px-4 py-8 text-center text-[var(--muted)]"
-                                            >
+                                            <td colSpan={8} className="px-4 py-8 text-center text-[var(--muted)]">
                                                 No transactions recorded yet.
                                             </td>
                                         </tr>
@@ -479,30 +450,20 @@ export default function Finance({
                                             </div>
                                         </td>
                                         <td className="px-4 py-3">{s.account_name}</td>
-                                        <td className="px-4 py-3 uppercase text-[var(--muted)]">
-                                            {s.cadence}
-                                        </td>
-                                        <td className="px-4 py-3 text-right font-semibold">
-                                            ${s.amount}
-                                        </td>
+                                        <td className="px-4 py-3 uppercase text-[var(--muted)]">{s.cadence}</td>
+                                        <td className="px-4 py-3 text-right font-semibold">${s.amount}</td>
                                         <td
                                             className={`px-4 py-3 ${
-                                                s.is_due
-                                                    ? 'font-bold text-[var(--yellow)]'
-                                                    : 'text-[var(--ink)]'
+                                                s.is_due ? 'font-bold text-[var(--yellow)]' : 'text-[var(--ink)]'
                                             }`}
                                         >
                                             {s.next_run_on}
                                         </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {s.is_public ? 'Yes' : 'No'}
-                                        </td>
+                                        <td className="px-4 py-3 text-center">{s.is_public ? 'Yes' : 'No'}</td>
                                         <td className="flex justify-end gap-2 px-4 py-3">
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.post(`/admin/schedules/${s.id}/post-now`)
-                                                }
+                                                onClick={() => router.post(`/admin/schedules/${s.id}/post-now`)}
                                                 className="text-[var(--accent)] hover:underline"
                                             >
                                                 Post Now
@@ -533,9 +494,7 @@ export default function Finance({
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.delete(`/admin/schedules/${s.id}`)
-                                                }
+                                                onClick={() => router.delete(`/admin/schedules/${s.id}`)}
                                                 className="text-[var(--red)] hover:underline"
                                             >
                                                 Delete
@@ -571,9 +530,7 @@ export default function Finance({
                                         <td className="px-4 py-3 text-[var(--muted)]">{c.slug}</td>
                                         <td className="px-4 py-3">{c.color_token ?? 'muted'}</td>
                                         <td className="px-4 py-3 text-center">{c.position}</td>
-                                        <td className="px-4 py-3 text-center">
-                                            {c.is_archived ? 'Yes' : 'No'}
-                                        </td>
+                                        <td className="px-4 py-3 text-center">{c.is_archived ? 'Yes' : 'No'}</td>
                                         <td className="flex justify-end gap-2 px-4 py-3">
                                             <button
                                                 type="button"
@@ -595,11 +552,7 @@ export default function Finance({
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.delete(
-                                                        `/admin/transaction-categories/${c.id}`,
-                                                    )
-                                                }
+                                                onClick={() => router.delete(`/admin/transaction-categories/${c.id}`)}
                                                 className="text-[var(--red)] hover:underline"
                                             >
                                                 Delete
@@ -640,9 +593,7 @@ export default function Finance({
                                             type="text"
                                             required
                                             value={accountForm.data.name}
-                                            onChange={(e) =>
-                                                accountForm.setData('name', e.target.value)
-                                            }
+                                            onChange={(e) => accountForm.setData('name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -651,10 +602,7 @@ export default function Finance({
                                         <select
                                             value={accountForm.data.type}
                                             onChange={(e) =>
-                                                accountForm.setData(
-                                                    'type',
-                                                    e.target.value as AccountRow['type'],
-                                                )
+                                                accountForm.setData('type', e.target.value as AccountRow['type'])
                                             }
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
@@ -670,9 +618,7 @@ export default function Finance({
                                             type="text"
                                             required
                                             value={accountForm.data.currency}
-                                            onChange={(e) =>
-                                                accountForm.setData('currency', e.target.value)
-                                            }
+                                            onChange={(e) => accountForm.setData('currency', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -681,12 +627,7 @@ export default function Finance({
                                         <input
                                             type="text"
                                             value={accountForm.data.opening_balance}
-                                            onChange={(e) =>
-                                                accountForm.setData(
-                                                    'opening_balance',
-                                                    e.target.value,
-                                                )
-                                            }
+                                            onChange={(e) => accountForm.setData('opening_balance', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -695,9 +636,7 @@ export default function Finance({
                                         <input
                                             type="text"
                                             value={accountForm.data.icon}
-                                            onChange={(e) =>
-                                                accountForm.setData('icon', e.target.value)
-                                            }
+                                            onChange={(e) => accountForm.setData('icon', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -706,9 +645,7 @@ export default function Finance({
                                         <input
                                             type="text"
                                             value={accountForm.data.donation_url}
-                                            onChange={(e) =>
-                                                accountForm.setData('donation_url', e.target.value)
-                                            }
+                                            onChange={(e) => accountForm.setData('donation_url', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -718,10 +655,7 @@ export default function Finance({
                                             rows={2}
                                             value={accountForm.data.donation_instructions}
                                             onChange={(e) =>
-                                                accountForm.setData(
-                                                    'donation_instructions',
-                                                    e.target.value,
-                                                )
+                                                accountForm.setData('donation_instructions', e.target.value)
                                             }
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
@@ -730,9 +664,7 @@ export default function Finance({
                                         <input
                                             type="checkbox"
                                             checked={accountForm.data.is_active}
-                                            onChange={(e) =>
-                                                accountForm.setData('is_active', e.target.checked)
-                                            }
+                                            onChange={(e) => accountForm.setData('is_active', e.target.checked)}
                                         />
                                         Active
                                     </label>
@@ -757,9 +689,7 @@ export default function Finance({
                                         <select
                                             required
                                             value={txForm.data.account_id}
-                                            onChange={(e) =>
-                                                txForm.setData('account_id', e.target.value)
-                                            }
+                                            onChange={(e) => txForm.setData('account_id', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
                                             {accountOptions.map((a) => (
@@ -773,9 +703,7 @@ export default function Finance({
                                         Category
                                         <select
                                             value={txForm.data.category_id}
-                                            onChange={(e) =>
-                                                txForm.setData('category_id', e.target.value)
-                                            }
+                                            onChange={(e) => txForm.setData('category_id', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
                                             <option value="">None</option>
@@ -791,10 +719,7 @@ export default function Finance({
                                         <select
                                             value={txForm.data.direction}
                                             onChange={(e) =>
-                                                txForm.setData(
-                                                    'direction',
-                                                    e.target.value as 'inflow' | 'outflow',
-                                                )
+                                                txForm.setData('direction', e.target.value as 'inflow' | 'outflow')
                                             }
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
@@ -809,9 +734,7 @@ export default function Finance({
                                             required
                                             placeholder="25.00"
                                             value={txForm.data.amount}
-                                            onChange={(e) =>
-                                                txForm.setData('amount', e.target.value)
-                                            }
+                                            onChange={(e) => txForm.setData('amount', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -821,9 +744,7 @@ export default function Finance({
                                             type="date"
                                             required
                                             value={txForm.data.occurred_on}
-                                            onChange={(e) =>
-                                                txForm.setData('occurred_on', e.target.value)
-                                            }
+                                            onChange={(e) => txForm.setData('occurred_on', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -832,9 +753,7 @@ export default function Finance({
                                         <input
                                             type="date"
                                             value={txForm.data.posted_at}
-                                            onChange={(e) =>
-                                                txForm.setData('posted_at', e.target.value)
-                                            }
+                                            onChange={(e) => txForm.setData('posted_at', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -843,9 +762,7 @@ export default function Finance({
                                         <input
                                             type="text"
                                             value={txForm.data.payee_name}
-                                            onChange={(e) =>
-                                                txForm.setData('payee_name', e.target.value)
-                                            }
+                                            onChange={(e) => txForm.setData('payee_name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -862,9 +779,7 @@ export default function Finance({
                                         <input
                                             type="checkbox"
                                             checked={txForm.data.is_public}
-                                            onChange={(e) =>
-                                                txForm.setData('is_public', e.target.checked)
-                                            }
+                                            onChange={(e) => txForm.setData('is_public', e.target.checked)}
                                         />
                                         Include in public /donations snapshot
                                     </label>
@@ -890,9 +805,7 @@ export default function Finance({
                                             type="text"
                                             required
                                             value={schedForm.data.name}
-                                            onChange={(e) =>
-                                                schedForm.setData('name', e.target.value)
-                                            }
+                                            onChange={(e) => schedForm.setData('name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -901,9 +814,7 @@ export default function Finance({
                                         <select
                                             required
                                             value={schedForm.data.account_id}
-                                            onChange={(e) =>
-                                                schedForm.setData('account_id', e.target.value)
-                                            }
+                                            onChange={(e) => schedForm.setData('account_id', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
                                             {accountOptions.map((a) => (
@@ -917,9 +828,7 @@ export default function Finance({
                                         Category
                                         <select
                                             value={schedForm.data.category_id}
-                                            onChange={(e) =>
-                                                schedForm.setData('category_id', e.target.value)
-                                            }
+                                            onChange={(e) => schedForm.setData('category_id', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
                                             <option value="">None</option>
@@ -936,9 +845,7 @@ export default function Finance({
                                             type="text"
                                             required
                                             value={schedForm.data.amount}
-                                            onChange={(e) =>
-                                                schedForm.setData('amount', e.target.value)
-                                            }
+                                            onChange={(e) => schedForm.setData('amount', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -946,9 +853,7 @@ export default function Finance({
                                         Cadence
                                         <select
                                             value={schedForm.data.cadence}
-                                            onChange={(e) =>
-                                                schedForm.setData('cadence', e.target.value)
-                                            }
+                                            onChange={(e) => schedForm.setData('cadence', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
                                             <option value="weekly">Weekly</option>
@@ -965,10 +870,7 @@ export default function Finance({
                                         <select
                                             value={schedForm.data.direction}
                                             onChange={(e) =>
-                                                schedForm.setData(
-                                                    'direction',
-                                                    e.target.value as 'inflow' | 'outflow',
-                                                )
+                                                schedForm.setData('direction', e.target.value as 'inflow' | 'outflow')
                                             }
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
@@ -982,9 +884,7 @@ export default function Finance({
                                             type="date"
                                             required
                                             value={schedForm.data.next_run_on}
-                                            onChange={(e) =>
-                                                schedForm.setData('next_run_on', e.target.value)
-                                            }
+                                            onChange={(e) => schedForm.setData('next_run_on', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -993,9 +893,7 @@ export default function Finance({
                                             <input
                                                 type="checkbox"
                                                 checked={schedForm.data.auto_post}
-                                                onChange={(e) =>
-                                                    schedForm.setData('auto_post', e.target.checked)
-                                                }
+                                                onChange={(e) => schedForm.setData('auto_post', e.target.checked)}
                                             />
                                             Auto-post
                                         </label>
@@ -1003,9 +901,7 @@ export default function Finance({
                                             <input
                                                 type="checkbox"
                                                 checked={schedForm.data.is_public}
-                                                onChange={(e) =>
-                                                    schedForm.setData('is_public', e.target.checked)
-                                                }
+                                                onChange={(e) => schedForm.setData('is_public', e.target.checked)}
                                             />
                                             Public goal
                                         </label>
@@ -1013,9 +909,7 @@ export default function Finance({
                                             <input
                                                 type="checkbox"
                                                 checked={schedForm.data.is_active}
-                                                onChange={(e) =>
-                                                    schedForm.setData('is_active', e.target.checked)
-                                                }
+                                                onChange={(e) => schedForm.setData('is_active', e.target.checked)}
                                             />
                                             Active
                                         </label>
@@ -1042,9 +936,7 @@ export default function Finance({
                                             type="text"
                                             required
                                             value={catForm.data.name}
-                                            onChange={(e) =>
-                                                catForm.setData('name', e.target.value)
-                                            }
+                                            onChange={(e) => catForm.setData('name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1054,9 +946,7 @@ export default function Finance({
                                             type="text"
                                             required
                                             value={catForm.data.slug}
-                                            onChange={(e) =>
-                                                catForm.setData('slug', e.target.value)
-                                            }
+                                            onChange={(e) => catForm.setData('slug', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1065,9 +955,7 @@ export default function Finance({
                                         <input
                                             type="text"
                                             value={catForm.data.icon}
-                                            onChange={(e) =>
-                                                catForm.setData('icon', e.target.value)
-                                            }
+                                            onChange={(e) => catForm.setData('icon', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1076,9 +964,7 @@ export default function Finance({
                                         <input
                                             type="number"
                                             value={catForm.data.position}
-                                            onChange={(e) =>
-                                                catForm.setData('position', Number(e.target.value))
-                                            }
+                                            onChange={(e) => catForm.setData('position', Number(e.target.value))}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1086,9 +972,7 @@ export default function Finance({
                                         <input
                                             type="checkbox"
                                             checked={catForm.data.is_archived}
-                                            onChange={(e) =>
-                                                catForm.setData('is_archived', e.target.checked)
-                                            }
+                                            onChange={(e) => catForm.setData('is_archived', e.target.checked)}
                                         />
                                         Archived
                                     </label>

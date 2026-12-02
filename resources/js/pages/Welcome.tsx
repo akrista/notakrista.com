@@ -84,9 +84,7 @@ export default function Welcome() {
 
                         <div className="min-h-8 flex items-center">
                             <p className="text-mono text-[var(--muted)] flex flex-wrap gap-1.5 items-center">
-                                <span>
-                                    {language === 'es' ? 'un ingeniero de software ' : 'a software engineer '}
-                                </span>
+                                <span>{language === 'es' ? 'un ingeniero de software ' : 'a software engineer '}</span>
                                 {currentAttribute && (
                                     <span className="text-[var(--primary)] border-b border-[var(--primary)] font-semibold transition-all duration-200 inline-block">
                                         {currentAttribute}

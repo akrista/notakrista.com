@@ -365,10 +365,7 @@ function GlitchHeading({ text }: { text: string }) {
     };
 
     return (
-        <span
-            onMouseEnter={trigger}
-            className={`inline-block cursor-default ${glitching ? 'glitch-hack-active' : ''}`}
-        >
+        <span onMouseEnter={trigger} className={`inline-block cursor-default ${glitching ? 'glitch-hack-active' : ''}`}>
             {display}
         </span>
     );
@@ -502,9 +499,7 @@ export default function Donations({ donationAccounts, snapshot, targetGoal }: Pr
 
                 <section className="w-full flex flex-col gap-6">
                     <div className="flex flex-col gap-2 border-b border-[var(--border)] pb-4">
-                        <h2 className="text-headline text-lg font-bold text-[var(--ink)]">
-                            {t.active_channels_title}
-                        </h2>
+                        <h2 className="text-headline text-lg font-bold text-[var(--ink)]">{t.active_channels_title}</h2>
                         <p className="text-mono text-[10px] text-[var(--muted)]">{t.active_channels_subtitle}</p>
                     </div>
 
@@ -515,10 +510,10 @@ export default function Donations({ donationAccounts, snapshot, targetGoal }: Pr
                             {donationAccounts.map((account) => {
                                 const hasStructuredField = Boolean(
                                     account.donation_account_number ||
-                                        account.donation_aba ||
-                                        account.donation_swift ||
-                                        account.donation_id_cedula ||
-                                        account.donation_url,
+                                    account.donation_aba ||
+                                    account.donation_swift ||
+                                    account.donation_id_cedula ||
+                                    account.donation_url,
                                 );
 
                                 return (

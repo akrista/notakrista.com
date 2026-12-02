@@ -37,13 +37,7 @@ interface SettingsAdminProps {
     roles: RoleRow[];
 }
 
-export default function SettingsAdmin({
-    section,
-    lines,
-    locales,
-    users,
-    roles,
-}: SettingsAdminProps) {
+export default function SettingsAdmin({ section, lines, locales, users, roles }: SettingsAdminProps) {
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<string | number | null>(null);
 
@@ -127,9 +121,7 @@ export default function SettingsAdmin({
                         <table className="w-full text-left font-mono text-xs">
                             <thead className="border-b border-[var(--border)] bg-[var(--surface-raised)] text-[10px] uppercase text-[var(--muted)]">
                                 <tr>
-                                    {section === 'translations' && (
-                                        <th className="px-4 py-3">Group</th>
-                                    )}
+                                    {section === 'translations' && <th className="px-4 py-3">Group</th>}
                                     <th className="px-4 py-3">Key</th>
                                     <th className="px-4 py-3">English</th>
                                     <th className="px-4 py-3">Español</th>
@@ -141,16 +133,12 @@ export default function SettingsAdmin({
                                 {lines.map((l) => (
                                     <tr key={l.id} className="hover:bg-[var(--surface-raised)]">
                                         {section === 'translations' && (
-                                            <td className="px-4 py-3 text-[var(--primary)]">
-                                                {l.group}
-                                            </td>
+                                            <td className="px-4 py-3 text-[var(--primary)]">{l.group}</td>
                                         )}
                                         <td className="px-4 py-3 text-[var(--muted)]">{l.key}</td>
                                         <td className="px-4 py-3 font-sans">{l.en}</td>
                                         <td className="px-4 py-3 font-sans">{l.es}</td>
-                                        <td className="px-4 py-3 text-center">
-                                            {l.is_active ? 'Yes' : 'No'}
-                                        </td>
+                                        <td className="px-4 py-3 text-center">{l.is_active ? 'Yes' : 'No'}</td>
                                         <td className="flex justify-end gap-2 px-4 py-3">
                                             <button
                                                 type="button"
@@ -180,9 +168,7 @@ export default function SettingsAdmin({
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.delete(`/admin/${section}/${l.id}`)
-                                                }
+                                                onClick={() => router.delete(`/admin/${section}/${l.id}`)}
                                                 className="text-[var(--red)] hover:underline"
                                             >
                                                 Delete
@@ -211,24 +197,16 @@ export default function SettingsAdmin({
                             <tbody className="divide-y divide-[var(--border)]">
                                 {locales.map((loc) => (
                                     <tr key={loc.id} className="hover:bg-[var(--surface-raised)]">
-                                        <td className="px-4 py-3 font-bold text-[var(--primary)]">
-                                            {loc.code}
-                                        </td>
+                                        <td className="px-4 py-3 font-bold text-[var(--primary)]">{loc.code}</td>
                                         <td className="px-4 py-3 font-sans">{loc.name}</td>
                                         <td className="px-4 py-3 font-sans">{loc.native_name}</td>
-                                        <td className="px-4 py-3 text-center">
-                                            {loc.is_default ? '★' : '—'}
-                                        </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {loc.is_active ? 'Yes' : 'No'}
-                                        </td>
+                                        <td className="px-4 py-3 text-center">{loc.is_default ? '★' : '—'}</td>
+                                        <td className="px-4 py-3 text-center">{loc.is_active ? 'Yes' : 'No'}</td>
                                         <td className="flex justify-end gap-2 px-4 py-3">
                                             {!loc.is_default && (
                                                 <button
                                                     type="button"
-                                                    onClick={() =>
-                                                        router.delete(`/admin/locales/${loc.id}`)
-                                                    }
+                                                    onClick={() => router.delete(`/admin/locales/${loc.id}`)}
                                                     className="text-[var(--red)] hover:underline"
                                                 >
                                                     Delete
@@ -258,25 +236,17 @@ export default function SettingsAdmin({
                             <tbody className="divide-y divide-[var(--border)]">
                                 {users.map((u) => (
                                     <tr key={u.id} className="hover:bg-[var(--surface-raised)]">
-                                        <td className="px-4 py-3 font-sans font-semibold">
-                                            {u.name}
-                                        </td>
+                                        <td className="px-4 py-3 font-sans font-semibold">{u.name}</td>
                                         <td className="px-4 py-3 text-[var(--muted)]">
                                             {u.username ? `@${u.username}` : '—'}
                                         </td>
                                         <td className="px-4 py-3">{u.email}</td>
-                                        <td className="px-4 py-3 text-center">
-                                            {u.is_admin ? 'Yes' : 'No'}
-                                        </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {u.has_two_factor ? 'Enabled' : '—'}
-                                        </td>
+                                        <td className="px-4 py-3 text-center">{u.is_admin ? 'Yes' : 'No'}</td>
+                                        <td className="px-4 py-3 text-center">{u.has_two_factor ? 'Enabled' : '—'}</td>
                                         <td className="flex justify-end gap-2 px-4 py-3">
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.delete(`/admin/users/${u.id}`)
-                                                }
+                                                onClick={() => router.delete(`/admin/users/${u.id}`)}
                                                 className="text-[var(--red)] hover:underline"
                                             >
                                                 Archive
@@ -302,19 +272,13 @@ export default function SettingsAdmin({
                             <tbody className="divide-y divide-[var(--border)]">
                                 {roles.map((r) => (
                                     <tr key={r.id} className="hover:bg-[var(--surface-raised)]">
-                                        <td className="px-4 py-3 font-semibold text-[var(--primary)]">
-                                            {r.name}
-                                        </td>
-                                        <td className="px-4 py-3 text-[var(--muted)]">
-                                            {r.guard_name}
-                                        </td>
+                                        <td className="px-4 py-3 font-semibold text-[var(--primary)]">{r.name}</td>
+                                        <td className="px-4 py-3 text-[var(--muted)]">{r.guard_name}</td>
                                         <td className="flex justify-end gap-2 px-4 py-3">
                                             {r.name !== 'admin' && (
                                                 <button
                                                     type="button"
-                                                    onClick={() =>
-                                                        router.delete(`/admin/roles/${r.id}`)
-                                                    }
+                                                    onClick={() => router.delete(`/admin/roles/${r.id}`)}
                                                     className="text-[var(--red)] hover:underline"
                                                 >
                                                     Delete
@@ -364,9 +328,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={phraseForm.data.key}
-                                            onChange={(e) =>
-                                                phraseForm.setData('key', e.target.value)
-                                            }
+                                            onChange={(e) => phraseForm.setData('key', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -376,9 +338,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={phraseForm.data.en}
-                                            onChange={(e) =>
-                                                phraseForm.setData('en', e.target.value)
-                                            }
+                                            onChange={(e) => phraseForm.setData('en', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -388,9 +348,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={phraseForm.data.es}
-                                            onChange={(e) =>
-                                                phraseForm.setData('es', e.target.value)
-                                            }
+                                            onChange={(e) => phraseForm.setData('es', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -398,9 +356,7 @@ export default function SettingsAdmin({
                                         <input
                                             type="checkbox"
                                             checked={phraseForm.data.is_active}
-                                            onChange={(e) =>
-                                                phraseForm.setData('is_active', e.target.checked)
-                                            }
+                                            onChange={(e) => phraseForm.setData('is_active', e.target.checked)}
                                         />
                                         Active
                                     </label>
@@ -432,9 +388,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={transForm.data.group}
-                                            onChange={(e) =>
-                                                transForm.setData('group', e.target.value)
-                                            }
+                                            onChange={(e) => transForm.setData('group', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -444,9 +398,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={transForm.data.key}
-                                            onChange={(e) =>
-                                                transForm.setData('key', e.target.value)
-                                            }
+                                            onChange={(e) => transForm.setData('key', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -456,9 +408,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={transForm.data.en}
-                                            onChange={(e) =>
-                                                transForm.setData('en', e.target.value)
-                                            }
+                                            onChange={(e) => transForm.setData('en', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -467,9 +417,7 @@ export default function SettingsAdmin({
                                         <input
                                             type="text"
                                             value={transForm.data.es}
-                                            onChange={(e) =>
-                                                transForm.setData('es', e.target.value)
-                                            }
+                                            onChange={(e) => transForm.setData('es', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -498,9 +446,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={localeForm.data.code}
-                                            onChange={(e) =>
-                                                localeForm.setData('code', e.target.value)
-                                            }
+                                            onChange={(e) => localeForm.setData('code', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -510,9 +456,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={localeForm.data.name}
-                                            onChange={(e) =>
-                                                localeForm.setData('name', e.target.value)
-                                            }
+                                            onChange={(e) => localeForm.setData('name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -522,9 +466,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={localeForm.data.native_name}
-                                            onChange={(e) =>
-                                                localeForm.setData('native_name', e.target.value)
-                                            }
+                                            onChange={(e) => localeForm.setData('native_name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -553,9 +495,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={userForm.data.name}
-                                            onChange={(e) =>
-                                                userForm.setData('name', e.target.value)
-                                            }
+                                            onChange={(e) => userForm.setData('name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -564,9 +504,7 @@ export default function SettingsAdmin({
                                         <input
                                             type="text"
                                             value={userForm.data.username}
-                                            onChange={(e) =>
-                                                userForm.setData('username', e.target.value)
-                                            }
+                                            onChange={(e) => userForm.setData('username', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -576,9 +514,7 @@ export default function SettingsAdmin({
                                             type="email"
                                             required
                                             value={userForm.data.email}
-                                            onChange={(e) =>
-                                                userForm.setData('email', e.target.value)
-                                            }
+                                            onChange={(e) => userForm.setData('email', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -588,9 +524,7 @@ export default function SettingsAdmin({
                                             type="password"
                                             required
                                             value={userForm.data.password}
-                                            onChange={(e) =>
-                                                userForm.setData('password', e.target.value)
-                                            }
+                                            onChange={(e) => userForm.setData('password', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -598,9 +532,7 @@ export default function SettingsAdmin({
                                         <input
                                             type="checkbox"
                                             checked={userForm.data.is_admin}
-                                            onChange={(e) =>
-                                                userForm.setData('is_admin', e.target.checked)
-                                            }
+                                            onChange={(e) => userForm.setData('is_admin', e.target.checked)}
                                         />
                                         Studio Administrator
                                     </label>
@@ -629,9 +561,7 @@ export default function SettingsAdmin({
                                             type="text"
                                             required
                                             value={roleForm.data.name}
-                                            onChange={(e) =>
-                                                roleForm.setData('name', e.target.value)
-                                            }
+                                            onChange={(e) => roleForm.setData('name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>

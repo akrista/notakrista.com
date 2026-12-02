@@ -91,13 +91,7 @@ interface WarframeRow {
 }
 
 interface InventoryAdminProps {
-    section:
-        | 'items'
-        | 'categories'
-        | 'mtg-cards'
-        | 'yugioh-cards'
-        | 'independencia-cards'
-        | 'warframe';
+    section: 'items' | 'categories' | 'mtg-cards' | 'yugioh-cards' | 'independencia-cards' | 'warframe';
     categories: AdminCategoryRow[];
     items: AdminItemRow[];
     mtgCards: MtgRow[];
@@ -200,11 +194,7 @@ export default function InventoryAdmin({
     const filteredYgo = useMemo(() => {
         const q = search.trim().toLowerCase();
         const base = q
-            ? yugiohCards.filter(
-                  (c) =>
-                      c.setcode.toLowerCase().includes(q) ||
-                      (c.name ?? '').toLowerCase().includes(q),
-              )
+            ? yugiohCards.filter((c) => c.setcode.toLowerCase().includes(q) || (c.name ?? '').toLowerCase().includes(q))
             : yugiohCards;
         return base.slice(0, 100);
     }, [yugiohCards, search]);
@@ -296,9 +286,7 @@ export default function InventoryAdmin({
                                         <td className="px-4 py-3 font-sans font-semibold text-[var(--ink)]">
                                             {item.icon} {item.name_en}
                                         </td>
-                                        <td className="px-4 py-3 text-[var(--muted)]">
-                                            {item.slug}
-                                        </td>
+                                        <td className="px-4 py-3 text-[var(--muted)]">{item.slug}</td>
                                         <td className="px-4 py-3">{item.category_name ?? '—'}</td>
                                         <td className="px-4 py-3 uppercase">{item.rarity}</td>
                                         <td className="px-4 py-3">
@@ -336,9 +324,7 @@ export default function InventoryAdmin({
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.delete(`/admin/items/${item.id}`)
-                                                }
+                                                onClick={() => router.delete(`/admin/items/${item.id}`)}
                                                 className="text-[var(--red)] hover:underline"
                                             >
                                                 Delete
@@ -348,10 +334,7 @@ export default function InventoryAdmin({
                                 ))}
                                 {items.length === 0 && (
                                     <tr>
-                                        <td
-                                            colSpan={6}
-                                            className="px-4 py-8 text-center text-[var(--muted)]"
-                                        >
+                                        <td colSpan={6} className="px-4 py-8 text-center text-[var(--muted)]">
                                             No RPG items configured yet.
                                         </td>
                                     </tr>
@@ -380,9 +363,7 @@ export default function InventoryAdmin({
                                         <td className="px-4 py-3 font-sans font-semibold">
                                             {cat.icon} {cat.name_en} / {cat.name_es}
                                         </td>
-                                        <td className="px-4 py-3 text-[var(--muted)]">
-                                            {cat.slug}
-                                        </td>
+                                        <td className="px-4 py-3 text-[var(--muted)]">{cat.slug}</td>
                                         <td className="px-4 py-3">{cat.color_token ?? 'muted'}</td>
                                         <td className="px-4 py-3 text-center">{cat.position}</td>
                                         <td className="flex justify-end gap-2 px-4 py-3">
@@ -406,9 +387,7 @@ export default function InventoryAdmin({
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.delete(`/admin/categories/${cat.id}`)
-                                                }
+                                                onClick={() => router.delete(`/admin/categories/${cat.id}`)}
                                                 className="text-[var(--red)] hover:underline"
                                             >
                                                 Delete
@@ -438,9 +417,7 @@ export default function InventoryAdmin({
                             <tbody className="divide-y divide-[var(--border)]">
                                 {mtgCards.map((c) => (
                                     <tr key={c.id} className="hover:bg-[var(--surface-raised)]">
-                                        <td className="px-4 py-3 font-sans font-semibold">
-                                            {c.name ?? 'Not synced'}
-                                        </td>
+                                        <td className="px-4 py-3 font-sans font-semibold">{c.name ?? 'Not synced'}</td>
                                         <td className="px-4 py-3 uppercase text-[var(--muted)]">
                                             {c.set_code} #{c.number}
                                         </td>
@@ -448,9 +425,7 @@ export default function InventoryAdmin({
                                         <td className="px-4 py-3 text-right text-[var(--accent)]">
                                             {c.price ? `$${c.price}` : '—'}
                                         </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {c.is_sold ? 'Sold' : 'Avail'}
-                                        </td>
+                                        <td className="px-4 py-3 text-center">{c.is_sold ? 'Sold' : 'Avail'}</td>
                                         <td className="flex justify-end gap-2 px-4 py-3">
                                             <button
                                                 type="button"
@@ -476,9 +451,7 @@ export default function InventoryAdmin({
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.delete(`/admin/mtg-cards/${c.id}`)
-                                                }
+                                                onClick={() => router.delete(`/admin/mtg-cards/${c.id}`)}
                                                 className="text-[var(--red)] hover:underline"
                                             >
                                                 Delete
@@ -515,26 +488,15 @@ export default function InventoryAdmin({
                                 </thead>
                                 <tbody className="divide-y divide-[var(--border)]">
                                     {filteredYgo.map((c) => (
-                                        <tr
-                                            key={c.id}
-                                            className="hover:bg-[var(--surface-raised)]"
-                                        >
+                                        <tr key={c.id} className="hover:bg-[var(--surface-raised)]">
                                             <td className="px-4 py-3 font-sans font-semibold">
                                                 {c.name ?? 'Not synced'}
                                             </td>
-                                            <td className="px-4 py-3 text-[var(--primary)]">
-                                                {c.setcode}
-                                            </td>
-                                            <td className="px-4 py-3 text-[var(--muted)]">
-                                                {c.rarity ?? '—'}
-                                            </td>
+                                            <td className="px-4 py-3 text-[var(--primary)]">{c.setcode}</td>
+                                            <td className="px-4 py-3 text-[var(--muted)]">{c.rarity ?? '—'}</td>
                                             <td className="px-4 py-3 text-center">{c.quantity}</td>
                                             <td className="px-4 py-3 text-right text-[var(--accent)]">
-                                                {c.card_price
-                                                    ? `$${c.card_price}`
-                                                    : c.price
-                                                      ? `$${c.price}`
-                                                      : '—'}
+                                                {c.card_price ? `$${c.card_price}` : c.price ? `$${c.price}` : '—'}
                                             </td>
                                             <td className="flex justify-end gap-2 px-4 py-3">
                                                 <button
@@ -561,9 +523,7 @@ export default function InventoryAdmin({
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    onClick={() =>
-                                                        router.delete(`/admin/yugioh-cards/${c.id}`)
-                                                    }
+                                                    onClick={() => router.delete(`/admin/yugioh-cards/${c.id}`)}
                                                     className="text-[var(--red)] hover:underline"
                                                 >
                                                     Delete
@@ -596,9 +556,7 @@ export default function InventoryAdmin({
                                         <td className="px-4 py-3 text-[var(--muted)]">
                                             D{c.deck} #{c.card_id}
                                         </td>
-                                        <td className="px-4 py-3 font-sans font-semibold">
-                                            {c.name}
-                                        </td>
+                                        <td className="px-4 py-3 font-sans font-semibold">{c.name}</td>
                                         <td className="px-4 py-3 uppercase">{c.card_type}</td>
                                         <td className="px-4 py-3 text-right">
                                             {c.attack} / {c.defense}
@@ -606,11 +564,7 @@ export default function InventoryAdmin({
                                         <td className="flex justify-end gap-2 px-4 py-3">
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    router.delete(
-                                                        `/admin/independencia-cards/${c.id}`,
-                                                    )
-                                                }
+                                                onClick={() => router.delete(`/admin/independencia-cards/${c.id}`)}
                                                 className="text-[var(--red)] hover:underline"
                                             >
                                                 Delete
@@ -636,8 +590,7 @@ export default function InventoryAdmin({
                                         Import AlecaFrame Data (`lastData.dat`)
                                     </h2>
                                     <p className="font-mono text-xs text-[var(--muted)]">
-                                        Decrypts AES-128-CBC in-memory and replaces Warframe user
-                                        inventory atomically.
+                                        Decrypts AES-128-CBC in-memory and replaces Warframe user inventory atomically.
                                     </p>
                                 </div>
                                 <button
@@ -655,9 +608,7 @@ export default function InventoryAdmin({
                                     <input
                                         type="text"
                                         value={wfUploadForm.data.account_name}
-                                        onChange={(e) =>
-                                            wfUploadForm.setData('account_name', e.target.value)
-                                        }
+                                        onChange={(e) => wfUploadForm.setData('account_name', e.target.value)}
                                         className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-[var(--ink)]"
                                     />
                                 </label>
@@ -666,12 +617,7 @@ export default function InventoryAdmin({
                                     <input
                                         type="file"
                                         required
-                                        onChange={(e) =>
-                                            wfUploadForm.setData(
-                                                'file',
-                                                e.target.files?.[0] ?? null,
-                                            )
-                                        }
+                                        onChange={(e) => wfUploadForm.setData('file', e.target.files?.[0] ?? null)}
                                         className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                     />
                                 </label>
@@ -683,9 +629,7 @@ export default function InventoryAdmin({
                                     disabled={wfUploadForm.processing}
                                     className="focus-ring-signature rounded bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase text-[var(--primary-ink)]"
                                 >
-                                    {wfUploadForm.processing
-                                        ? 'Importing...'
-                                        : 'Upload & Import Snapshot'}
+                                    {wfUploadForm.processing ? 'Importing...' : 'Upload & Import Snapshot'}
                                 </button>
                             </div>
                         </form>
@@ -710,12 +654,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={wfProfileForm.data.account_name}
-                                            onChange={(e) =>
-                                                wfProfileForm.setData(
-                                                    'account_name',
-                                                    e.target.value,
-                                                )
-                                            }
+                                            onChange={(e) => wfProfileForm.setData('account_name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-[var(--ink)]"
                                         />
                                     </label>
@@ -725,10 +664,7 @@ export default function InventoryAdmin({
                                             type="number"
                                             value={wfProfileForm.data.mastery_rank}
                                             onChange={(e) =>
-                                                wfProfileForm.setData(
-                                                    'mastery_rank',
-                                                    Number(e.target.value),
-                                                )
+                                                wfProfileForm.setData('mastery_rank', Number(e.target.value))
                                             }
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-[var(--ink)]"
                                         />
@@ -738,12 +674,7 @@ export default function InventoryAdmin({
                                         <input
                                             type="text"
                                             value={wfProfileForm.data.active_avatar}
-                                            onChange={(e) =>
-                                                wfProfileForm.setData(
-                                                    'active_avatar',
-                                                    e.target.value,
-                                                )
-                                            }
+                                            onChange={(e) => wfProfileForm.setData('active_avatar', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-[var(--ink)]"
                                         />
                                     </label>
@@ -782,9 +713,7 @@ export default function InventoryAdmin({
                                 <form
                                     onSubmit={(e) => {
                                         e.preventDefault();
-                                        const url = editingId
-                                            ? `/admin/items/${editingId}`
-                                            : '/admin/items';
+                                        const url = editingId ? `/admin/items/${editingId}` : '/admin/items';
                                         itemForm.post(url, {
                                             onSuccess: () => setModalOpen(false),
                                         });
@@ -797,9 +726,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={itemForm.data.slug}
-                                            onChange={(e) =>
-                                                itemForm.setData('slug', e.target.value)
-                                            }
+                                            onChange={(e) => itemForm.setData('slug', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -807,9 +734,7 @@ export default function InventoryAdmin({
                                         Category
                                         <select
                                             value={itemForm.data.category_id}
-                                            onChange={(e) =>
-                                                itemForm.setData('category_id', e.target.value)
-                                            }
+                                            onChange={(e) => itemForm.setData('category_id', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
                                             <option value="">None</option>
@@ -826,9 +751,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={itemForm.data.name_en}
-                                            onChange={(e) =>
-                                                itemForm.setData('name_en', e.target.value)
-                                            }
+                                            onChange={(e) => itemForm.setData('name_en', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -838,9 +761,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={itemForm.data.name_es}
-                                            onChange={(e) =>
-                                                itemForm.setData('name_es', e.target.value)
-                                            }
+                                            onChange={(e) => itemForm.setData('name_es', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -848,9 +769,7 @@ export default function InventoryAdmin({
                                         Rarity
                                         <select
                                             value={itemForm.data.rarity}
-                                            onChange={(e) =>
-                                                itemForm.setData('rarity', e.target.value)
-                                            }
+                                            onChange={(e) => itemForm.setData('rarity', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
                                             <option value="common">Common</option>
@@ -864,9 +783,7 @@ export default function InventoryAdmin({
                                         <input
                                             type="text"
                                             value={itemForm.data.icon}
-                                            onChange={(e) =>
-                                                itemForm.setData('icon', e.target.value)
-                                            }
+                                            onChange={(e) => itemForm.setData('icon', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -874,9 +791,7 @@ export default function InventoryAdmin({
                                         Loadout
                                         <select
                                             value={itemForm.data.loadout}
-                                            onChange={(e) =>
-                                                itemForm.setData('loadout', e.target.value)
-                                            }
+                                            onChange={(e) => itemForm.setData('loadout', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
                                             <option value="">None (Bag only)</option>
@@ -888,9 +803,7 @@ export default function InventoryAdmin({
                                         Equipment Slot
                                         <select
                                             value={itemForm.data.equipment_slot}
-                                            onChange={(e) =>
-                                                itemForm.setData('equipment_slot', e.target.value)
-                                            }
+                                            onChange={(e) => itemForm.setData('equipment_slot', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         >
                                             <option value="">None</option>
@@ -907,9 +820,7 @@ export default function InventoryAdmin({
                                         <textarea
                                             rows={3}
                                             value={itemForm.data.stats_text}
-                                            onChange={(e) =>
-                                                itemForm.setData('stats_text', e.target.value)
-                                            }
+                                            onChange={(e) => itemForm.setData('stats_text', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -928,9 +839,7 @@ export default function InventoryAdmin({
                                 <form
                                     onSubmit={(e) => {
                                         e.preventDefault();
-                                        const url = editingId
-                                            ? `/admin/categories/${editingId}`
-                                            : '/admin/categories';
+                                        const url = editingId ? `/admin/categories/${editingId}` : '/admin/categories';
                                         catForm.post(url, { onSuccess: () => setModalOpen(false) });
                                     }}
                                     className="grid grid-cols-1 gap-3 sm:grid-cols-2"
@@ -941,9 +850,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={catForm.data.slug}
-                                            onChange={(e) =>
-                                                catForm.setData('slug', e.target.value)
-                                            }
+                                            onChange={(e) => catForm.setData('slug', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -952,9 +859,7 @@ export default function InventoryAdmin({
                                         <input
                                             type="number"
                                             value={catForm.data.position}
-                                            onChange={(e) =>
-                                                catForm.setData('position', Number(e.target.value))
-                                            }
+                                            onChange={(e) => catForm.setData('position', Number(e.target.value))}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -964,9 +869,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={catForm.data.name_en}
-                                            onChange={(e) =>
-                                                catForm.setData('name_en', e.target.value)
-                                            }
+                                            onChange={(e) => catForm.setData('name_en', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -976,9 +879,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={catForm.data.name_es}
-                                            onChange={(e) =>
-                                                catForm.setData('name_es', e.target.value)
-                                            }
+                                            onChange={(e) => catForm.setData('name_es', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -997,9 +898,7 @@ export default function InventoryAdmin({
                                 <form
                                     onSubmit={(e) => {
                                         e.preventDefault();
-                                        const url = editingId
-                                            ? `/admin/mtg-cards/${editingId}`
-                                            : '/admin/mtg-cards';
+                                        const url = editingId ? `/admin/mtg-cards/${editingId}` : '/admin/mtg-cards';
                                         mtgForm.post(url, { onSuccess: () => setModalOpen(false) });
                                     }}
                                     className="grid grid-cols-1 gap-3 sm:grid-cols-2"
@@ -1020,9 +919,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={mtgForm.data.number}
-                                            onChange={(e) =>
-                                                mtgForm.setData('number', e.target.value)
-                                            }
+                                            onChange={(e) => mtgForm.setData('number', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1031,9 +928,7 @@ export default function InventoryAdmin({
                                         <input
                                             type="number"
                                             value={mtgForm.data.quantity}
-                                            onChange={(e) =>
-                                                mtgForm.setData('quantity', Number(e.target.value))
-                                            }
+                                            onChange={(e) => mtgForm.setData('quantity', Number(e.target.value))}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1041,9 +936,7 @@ export default function InventoryAdmin({
                                         <input
                                             type="checkbox"
                                             checked={mtgForm.data.is_sold}
-                                            onChange={(e) =>
-                                                mtgForm.setData('is_sold', e.target.checked)
-                                            }
+                                            onChange={(e) => mtgForm.setData('is_sold', e.target.checked)}
                                         />
                                         Sold
                                     </label>
@@ -1075,9 +968,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={ygoForm.data.setcode}
-                                            onChange={(e) =>
-                                                ygoForm.setData('setcode', e.target.value)
-                                            }
+                                            onChange={(e) => ygoForm.setData('setcode', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1086,9 +977,7 @@ export default function InventoryAdmin({
                                         <input
                                             type="number"
                                             value={ygoForm.data.quantity}
-                                            onChange={(e) =>
-                                                ygoForm.setData('quantity', Number(e.target.value))
-                                            }
+                                            onChange={(e) => ygoForm.setData('quantity', Number(e.target.value))}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1096,9 +985,7 @@ export default function InventoryAdmin({
                                         <input
                                             type="checkbox"
                                             checked={ygoForm.data.is_sold}
-                                            onChange={(e) =>
-                                                ygoForm.setData('is_sold', e.target.checked)
-                                            }
+                                            onChange={(e) => ygoForm.setData('is_sold', e.target.checked)}
                                         />
                                         Sold
                                     </label>
@@ -1129,9 +1016,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={indForm.data.deck}
-                                            onChange={(e) =>
-                                                indForm.setData('deck', e.target.value)
-                                            }
+                                            onChange={(e) => indForm.setData('deck', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1141,9 +1026,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={indForm.data.card_id}
-                                            onChange={(e) =>
-                                                indForm.setData('card_id', e.target.value)
-                                            }
+                                            onChange={(e) => indForm.setData('card_id', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
@@ -1153,9 +1036,7 @@ export default function InventoryAdmin({
                                             type="text"
                                             required
                                             value={indForm.data.name}
-                                            onChange={(e) =>
-                                                indForm.setData('name', e.target.value)
-                                            }
+                                            onChange={(e) => indForm.setData('name', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>

@@ -22,9 +22,7 @@ export default function Login() {
                 <div className="flex w-full max-w-sm flex-col gap-6 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-8">
                     <div className="flex flex-col gap-1 border-b border-[var(--border)] pb-4">
                         <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-bold tracking-tight text-[var(--primary)]">
-                                nk.
-                            </span>
+                            <span className="text-3xl font-bold tracking-tight text-[var(--primary)]">nk.</span>
                             <span className="font-mono text-base font-medium tracking-wider text-[var(--muted)]">
                                 studio
                             </span>
@@ -42,10 +40,7 @@ export default function Login() {
 
                     <form onSubmit={submit} className="flex flex-col gap-4">
                         <div className="flex flex-col gap-1.5">
-                            <label
-                                htmlFor="login"
-                                className="font-mono text-xs uppercase text-[var(--muted)]"
-                            >
+                            <label htmlFor="login" className="font-mono text-xs uppercase text-[var(--muted)]">
                                 Email or Username
                             </label>
                             <input
@@ -59,17 +54,12 @@ export default function Login() {
                                 className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
                             />
                             {errors.login && (
-                                <span className="font-mono text-xs text-[var(--red)]">
-                                    {errors.login}
-                                </span>
+                                <span className="font-mono text-xs text-[var(--red)]">{errors.login}</span>
                             )}
                         </div>
 
                         <div className="flex flex-col gap-1.5">
-                            <label
-                                htmlFor="password"
-                                className="font-mono text-xs uppercase text-[var(--muted)]"
-                            >
+                            <label htmlFor="password" className="font-mono text-xs uppercase text-[var(--muted)]">
                                 Password
                             </label>
                             <input
@@ -82,9 +72,7 @@ export default function Login() {
                                 className="rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-sm text-[var(--ink)] focus:border-[var(--primary)] focus:outline-none"
                             />
                             {errors.password && (
-                                <span className="font-mono text-xs text-[var(--red)]">
-                                    {errors.password}
-                                </span>
+                                <span className="font-mono text-xs text-[var(--red)]">{errors.password}</span>
                             )}
                         </div>
 
@@ -108,10 +96,7 @@ export default function Login() {
                     </form>
 
                     <div className="border-t border-[var(--border)] pt-3 text-center">
-                        <Link
-                            href="/"
-                            className="font-mono text-xs text-[var(--muted)] hover:text-[var(--primary)]"
-                        >
+                        <Link href="/" className="font-mono text-xs text-[var(--muted)] hover:text-[var(--primary)]">
                             ← Back to public bench
                         </Link>
                     </div>

@@ -38,9 +38,7 @@ export default function Dashboard({ metrics }: DashboardProps) {
                         <span className="text-label text-[var(--muted)]">Backoffice</span>
                         <h1 className="text-headline text-[var(--ink)]">Studio Overview</h1>
                     </div>
-                    <span className="font-mono text-xs text-[var(--muted)]">
-                        {metrics.monthLabel}
-                    </span>
+                    <span className="font-mono text-xs text-[var(--muted)]">{metrics.monthLabel}</span>
                 </div>
 
                 {/* Budget Pulse Strip */}
@@ -73,14 +71,10 @@ export default function Dashboard({ metrics }: DashboardProps) {
                         href="/admin/budget"
                         className="focus-ring-signature flex flex-col gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--primary)]"
                     >
-                        <span className="font-mono text-[10px] uppercase text-[var(--muted)]">
-                            Net Balance
-                        </span>
+                        <span className="font-mono text-[10px] uppercase text-[var(--muted)]">Net Balance</span>
                         <span
                             className={`font-mono text-2xl font-bold ${
-                                metrics.monthlyNet >= 0
-                                    ? 'text-[var(--accent)]'
-                                    : 'text-[var(--red)]'
+                                metrics.monthlyNet >= 0 ? 'text-[var(--accent)]' : 'text-[var(--red)]'
                             }`}
                         >
                             ${metrics.monthlyNet.toFixed(2)}
@@ -91,14 +85,10 @@ export default function Dashboard({ metrics }: DashboardProps) {
                         href="/admin/schedules"
                         className="focus-ring-signature flex flex-col gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--primary)]"
                     >
-                        <span className="font-mono text-[10px] uppercase text-[var(--muted)]">
-                            Due Schedules
-                        </span>
+                        <span className="font-mono text-[10px] uppercase text-[var(--muted)]">Due Schedules</span>
                         <span
                             className={`font-mono text-2xl font-bold ${
-                                metrics.dueSchedules > 0
-                                    ? 'text-[var(--yellow)]'
-                                    : 'text-[var(--ink)]'
+                                metrics.dueSchedules > 0 ? 'text-[var(--yellow)]' : 'text-[var(--ink)]'
                             }`}
                         >
                             {metrics.dueSchedules} / {metrics.activeSchedules}
@@ -138,10 +128,7 @@ export default function Dashboard({ metrics }: DashboardProps) {
                     <div className="flex flex-col gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
                         <h2 className="text-title text-[var(--ink)]">Inventory</h2>
                         <div className="flex flex-col divide-y divide-[var(--border)] font-mono text-xs">
-                            <Link
-                                href="/admin/items"
-                                className="flex justify-between py-2 hover:text-[var(--primary)]"
-                            >
+                            <Link href="/admin/items" className="flex justify-between py-2 hover:text-[var(--primary)]">
                                 <span>RPG Items ({metrics.categories} cats)</span>
                                 <span className="font-bold">{metrics.items}</span>
                             </Link>
@@ -172,9 +159,7 @@ export default function Dashboard({ metrics }: DashboardProps) {
                             >
                                 <span>Warframe Profile</span>
                                 <span className="font-bold text-[var(--yellow)]">
-                                    {metrics.warframeAccount
-                                        ? `MR ${metrics.warframeAccount.masteryRank}`
-                                        : 'None'}
+                                    {metrics.warframeAccount ? `MR ${metrics.warframeAccount.masteryRank}` : 'None'}
                                 </span>
                             </Link>
                         </div>
@@ -197,10 +182,7 @@ export default function Dashboard({ metrics }: DashboardProps) {
                                 <span>Language Lines</span>
                                 <span className="font-bold">{metrics.translations}</span>
                             </Link>
-                            <Link
-                                href="/admin/users"
-                                className="flex justify-between py-2 hover:text-[var(--primary)]"
-                            >
+                            <Link href="/admin/users" className="flex justify-between py-2 hover:text-[var(--primary)]">
                                 <span>Users</span>
                                 <span className="font-bold">{metrics.users}</span>
                             </Link>

@@ -154,10 +154,7 @@ export default function Skills() {
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
                             {BUSINESS_SKILLS.map((skill) => (
-                                <div
-                                    key={skill.name}
-                                    className="card-bench rounded-lg p-5 flex flex-col gap-4"
-                                >
+                                <div key={skill.name} className="card-bench rounded-lg p-5 flex flex-col gap-4">
                                     <div className="flex justify-between items-start gap-3">
                                         <div className="flex flex-col">
                                             <span className="text-label text-[var(--muted)]">
@@ -192,16 +189,11 @@ export default function Skills() {
 
                     <div className="flex flex-col gap-4">
                         <h2 className="text-title text-[var(--accent)] border-b border-[var(--border)] pb-2 uppercase text-label">
-                            {language === 'es'
-                                ? 'Habilidades Personales (Casual)'
-                                : 'Life & Hobby Skills (Casual)'}
+                            {language === 'es' ? 'Habilidades Personales (Casual)' : 'Life & Hobby Skills (Casual)'}
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
                             {PERSONAL_SKILLS.map((skill) => (
-                                <div
-                                    key={skill.name}
-                                    className="card-bench rounded-lg p-5 flex flex-col gap-4"
-                                >
+                                <div key={skill.name} className="card-bench rounded-lg p-5 flex flex-col gap-4">
                                     <div className="flex justify-between items-start gap-3">
                                         <div className="flex flex-col">
                                             <span className="text-mono text-[9px] text-[var(--muted)] uppercase">

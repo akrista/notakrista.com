@@ -177,15 +177,10 @@ export default function Budget({
                     ) : (
                         <div className="flex flex-col divide-y divide-[var(--border)]">
                             {summary.categories.map((cat) => (
-                                <div
-                                    key={cat.slug}
-                                    className="grid grid-cols-12 items-center gap-3 py-2.5"
-                                >
+                                <div key={cat.slug} className="grid grid-cols-12 items-center gap-3 py-2.5">
                                     <div className="col-span-6 flex items-center gap-2">
                                         <span>{cat.icon ?? '🏷️'}</span>
-                                        <span className="text-sm font-medium text-[var(--ink)]">
-                                            {cat.name}
-                                        </span>
+                                        <span className="text-sm font-medium text-[var(--ink)]">{cat.name}</span>
                                     </div>
                                     <div className="col-span-3 text-right font-mono text-xs text-[var(--muted)]">
                                         {cat.count} tx
@@ -212,9 +207,7 @@ export default function Budget({
                                 <span className="col-span-4 text-[var(--accent)]">
                                     Income: ${prev.income.toFixed(2)}
                                 </span>
-                                <span className="col-span-4 text-[var(--red)]">
-                                    Spent: ${prev.spent.toFixed(2)}
-                                </span>
+                                <span className="col-span-4 text-[var(--red)]">Spent: ${prev.spent.toFixed(2)}</span>
                             </div>
                         ))}
                     </div>
