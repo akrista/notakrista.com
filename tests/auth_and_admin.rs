@@ -1,0 +1,214 @@
+use app::models::{Category, Schedule, Transaction, User};
+use app::services::totp::totp_code_at;
+use laravel::db::{self, values};
+use laravel::model::create;
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn guests_are_redirected_to_admin_login_and_non_admins_receive_forbidden(
+    app: Application,
+) -> laravel::Result<()> {
+    app.get("/admin").await.assert_redirect_to("/admin/login");
+    app.get("/admin/budget").await.assert_redirect_to("/admin/login");
+    app.get("/login").await.assert_redirect_to("/admin/login");
+
+    let regular_user = User::factory().create().await?;
+    app.get("/admin").acting_as(&regular_user).await.assert_status(403);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_can_sign_in_by_email_or_username_including_php_2y_bcrypt_hashes(
+    app: Application,
+) -> laravel::Result<()> {
+    // Standard PHP password_hash('password', PASSWORD_BCRYPT) ($2y$ prefix) stored in DB
+    let now = laravel::now();
+    db::table("users")
+        .insert([values! {
+            name: "Jorge Thomas",
+            username: "akrista",
+            firstname: "Jorge",
+            lastname: "Thomas",
+            email: "info@notakrista.com",
+            email_verified_at: now.clone(),
+            password: "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+            is_admin: true,
+            created_at: now.clone(),
+            updated_at: now,
+        }])
+        .await?;
+
+    let admin = User::query()
+        .filter(User::email.eq("info@notakrista.com"))
+        .first()
+        .await?
+        .expect("inserted php-hashed admin");
+
+    let by_username = app
+        .post("/admin/login")
+        .form([("login", "AKRISTA"), ("password", "password")])
+        .await;
+    by_username.assert_redirect_to("/admin").assert_authenticated_as(&admin);
+
+    let logged_out = app.post("/admin/logout").with_cookies_from(&by_username).await;
+    logged_out.assert_redirect_to("/admin/login").assert_guest();
+
+    let by_email = app
+        .post("/admin/login")
+        .form([("login", "info@notakrista.com"), ("password", "password")])
+        .await;
+    by_email.assert_redirect_to("/admin").assert_authenticated_as(&admin);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn totp_two_factor_enrollment_challenge_and_single_use_recovery_codes_work(
+    app: Application,
+) -> laravel::Result<()> {
+    let mut admin = create!(User::factory().admin() {
+        username: Some("studioadmin".to_string()),
+        password: "password",
+    })
+    .await?;
+
+    app.post("/admin/profile/two-factor/enable")
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to("/admin/profile");
+
+    admin = User::query()
+        .filter(User::id.eq(admin.id))
+        .first()
+        .await?
+        .expect("reloaded admin");
+    let secret = admin
+        .two_factor_secret
+        .as_ref()
+        .expect("generated pending totp secret")
+        .to_string();
+
+    let now_secs = laravel::now().timestamp().as_second().max(0) as u64;
+    let valid_otp = totp_code_at(&secret, now_secs).expect("totp code");
+
+    app.post("/admin/profile/two-factor/confirm")
+        .acting_as(&admin)
+        .form([("code", valid_otp.as_str())])
+        .await
+        .assert_redirect_to("/admin/profile");
+
+    admin = User::query()
+        .filter(User::id.eq(admin.id))
+        .first()
+        .await?
+        .expect("confirmed admin");
+    assert!(admin.has_confirmed_two_factor());
+    let recovery_code = admin
+        .two_factor_recovery_codes
+        .as_ref()
+        .expect("encrypted recovery codes")[0]
+        .clone();
+
+    // Password step should NOT authenticate immediately when 2FA is enabled
+    let step1 = app
+        .post("/admin/login")
+        .form([("login", "studioadmin"), ("password", "password")])
+        .await;
+    step1.assert_redirect_to("/admin/two-factor-challenge").assert_guest();
+
+    // Complete 2FA using single-use recovery code
+    let step2 = app
+        .post("/admin/two-factor-challenge")
+        .with_cookies_from(&step1)
+        .form([("code", recovery_code.as_str())])
+        .await;
+    step2.assert_redirect_to("/admin").assert_authenticated_as(&admin);
+
+    // Recovery code must be consumed (7 left out of 8)
+    let after_use = User::query()
+        .filter(User::id.eq(admin.id))
+        .first()
+        .await?
+        .expect("admin after recovery login");
+    assert_eq!(after_use.two_factor_recovery_codes.as_ref().map(|c| c.len()), Some(7));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn backoffice_pages_crud_and_schedule_actions_work_end_to_end(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().admin().create().await?;
+
+    for route in [
+        "/admin",
+        "/admin/budget",
+        "/admin/profile",
+        "/admin/accounts",
+        "/admin/transactions",
+        "/admin/schedules",
+        "/admin/transaction-categories",
+        "/admin/items",
+        "/admin/categories",
+        "/admin/mtg-cards",
+        "/admin/yugioh-cards",
+        "/admin/independencia-cards",
+        "/admin/warframe",
+        "/admin/home-phrases",
+        "/admin/translations",
+        "/admin/locales",
+        "/admin/users",
+        "/admin/roles",
+    ] {
+        app.get(route).acting_as(&admin).await.assert_ok();
+    }
+
+    let tech = Category::query()
+        .filter(Category::slug.eq("tech"))
+        .first()
+        .await?
+        .expect("tech category");
+
+    // Create equipped RPG item via backoffice and confirm it appears on public /character
+    app.post("/admin/items")
+        .acting_as(&admin)
+        .form([
+            ("slug", "ergodox-ez"),
+            ("category_id", tech.id.as_str()),
+            ("rarity", "legendary"),
+            ("icon", "⌨️"),
+            ("name_en", "ErgoDox EZ"),
+            ("name_es", "ErgoDox EZ"),
+            ("type_en", "Split Keyboard"),
+            ("type_es", "Teclado Dividido"),
+            ("desc_en", "Ortholinear mechanical keyboard."),
+            ("desc_es", "Teclado mecánico ortolineal."),
+            ("stats_text", "+40 WPM\n+100 Ergonomics"),
+            ("loadout", "ranked"),
+            ("equipment_slot", "main_hand"),
+            ("position", "1"),
+        ])
+        .await
+        .assert_redirect_to("/admin/items");
+
+    app.get("/character")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Character")
+        .equals("items.ranked_main_hand.name", "ErgoDox EZ");
+
+    // Trigger schedule Post Now action via backoffice
+    let first_schedule = Schedule::query().first().await?.expect("seeded schedule");
+    let before_tx = Transaction::query().count().await?;
+
+    app.post(format!("/admin/schedules/{}/post-now", first_schedule.id))
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to("/admin/schedules");
+
+    let after_tx = Transaction::query().count().await?;
+    assert_eq!(after_tx, before_tx + 1);
+
+    Ok(())
+}

@@ -2969,10 +2969,13 @@ version = "0.1.0"
 dependencies = [
  "aes",
  "cbc",
+ "hmac",
  "laravel-rust",
  "mimalloc",
+ "rand 0.10.4",
  "serde",
  "serde_json",
+ "sha1 0.11.0",
  "thiserror",
  "tokio",
  "tracing",

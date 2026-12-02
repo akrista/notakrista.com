@@ -1,3 +1,4 @@
+mod create_admin_user;
 mod import_alecaframe;
 mod inspire;
 mod post_schedules;

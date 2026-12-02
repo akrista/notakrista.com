@@ -139,8 +139,9 @@ function DonationsGlitchLink({
 }
 
 export default function GuestLayout({ children }: { children: ReactNode }) {
-    const page = usePage();
+    const page = usePage<{ auth?: { user?: { is_admin?: boolean } | null } }>();
     const currentPath = page.url.split('?')[0] || '/';
+    const isAdmin = Boolean(page.props.auth?.user?.is_admin);
 
     const [language, setLanguageState] = useState<Language>('en');
     const [theme, setThemeState] = useState<ThemeMode>('system');
@@ -238,6 +239,14 @@ export default function GuestLayout({ children }: { children: ReactNode }) {
                     </nav>
 
                     <div className="hidden md:flex items-center justify-end gap-4 shrink-0">
+                        {isAdmin && (
+                            <Link
+                                href="/admin"
+                                className="focus-ring-signature rounded border border-[var(--primary)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--primary)] hover:bg-[var(--surface-raised)]"
+                            >
+                                Studio
+                            </Link>
+                        )}
                         <button
                             type="button"
                             onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}
