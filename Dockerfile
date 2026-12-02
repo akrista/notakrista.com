@@ -20,6 +20,7 @@ COPY src ./src
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
+    --mount=type=cache,target=/usr/local/cargo/build \
     --mount=type=cache,target=/tmp/cargo-target \
     CARGO_TARGET_DIR=/tmp/cargo-target cargo build --release --locked \
     && cp /tmp/cargo-target/release/notakrista-rust /usr/local/bin/notakrista-rust \
