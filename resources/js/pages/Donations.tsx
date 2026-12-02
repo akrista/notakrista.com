@@ -241,7 +241,7 @@ const TRANSLATIONS: Record<
     },
 };
 
-const SCRAMBLE_CHARS = '!@#$%^&*()_+-=[]{}|;:,./<>?░▒▓█▌▐▀▄01';
+const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/-';
 
 function CopyField({
     label,
@@ -341,24 +341,27 @@ function GlitchHeading({ text }: { text: string }) {
         }
 
         setGlitching(true);
-        let count = 0;
+        let count = 2;
         const len = text.length;
         intervalRef.current = window.setInterval(() => {
             setDisplay(
                 text
                     .split('')
-                    .map((ch, idx) =>
-                        idx < count ? ch : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)],
-                    )
+                    .map((ch, idx) => {
+                        if (idx < count || ch === ' ' || ch === '&') {
+                            return ch;
+                        }
+                        return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+                    })
                     .join(''),
             );
-            count += 1.2;
+            count += 2.2;
             if (count >= len) {
                 setDisplay(text);
                 setGlitching(false);
                 cleanup();
             }
-        }, 20);
+        }, 24);
     };
 
     return (

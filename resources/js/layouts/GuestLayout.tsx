@@ -31,7 +31,7 @@ const NAV_ITEMS = [
     { href: '/stats', en: 'Stats', es: 'Estadísticas' },
 ] as const;
 
-const SCRAMBLE_CHARS = '!@#$%^&*()_+-=[]{}|;:,./<>?░▒▓█▌▐▀▄01';
+const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/-';
 
 function DonationsGlitchLink({
     active,
@@ -47,6 +47,7 @@ function DonationsGlitchLink({
     const original = language === 'es' ? 'Donaciones' : 'Donations';
     const glitchTarget = language === 'es' ? 'Mendicidad' : 'E-Begging';
     const [text, setText] = useState(original);
+    const [isHovered, setIsHovered] = useState(false);
     const [isGlitching, setIsGlitching] = useState(false);
     const intervalRef = useRef<number | null>(null);
     const timeoutRef = useRef<number | null>(null);
@@ -65,6 +66,7 @@ function DonationsGlitchLink({
     useEffect(() => {
         cleanup();
         setIsGlitching(false);
+        setIsHovered(false);
         setText(original);
         return cleanup;
     }, [original, cleanup]);
@@ -73,57 +75,65 @@ function DonationsGlitchLink({
         cleanup();
         if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             setIsGlitching(true);
-            const half = Math.ceil(target.length / 2);
-            setText(
-                target
-                    .split('')
-                    .map((ch, idx) =>
-                        idx < half ? ch : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)],
-                    )
-                    .join(''),
-            );
+            setText(target);
             timeoutRef.current = window.setTimeout(() => {
-                setText(target);
                 setIsGlitching(false);
                 timeoutRef.current = null;
-            }, 100);
+            }, 90);
             return;
         }
 
         setIsGlitching(true);
-        let count = 0;
-        const len = Math.max(text.length, target.length);
+        let count = 1;
+        const len = target.length;
         intervalRef.current = window.setInterval(() => {
             setText(
                 target
                     .split('')
-                    .map((ch, idx) =>
-                        idx < count ? ch : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)],
-                    )
+                    .map((ch, idx) => {
+                        if (idx < count || ch === '-' || ch === ' ') {
+                            return ch;
+                        }
+                        return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+                    })
                     .join(''),
             );
-            count += 1.2;
+            count += 1.6;
             if (count >= len) {
                 setText(target);
                 setIsGlitching(false);
                 cleanup();
             }
-        }, 20);
+        }, 24);
     };
 
     const baseClass = active
         ? `text-[var(--primary)] font-bold border-b border-[var(--primary)] ${mobile ? 'self-start' : ''}`
-        : 'text-[var(--muted)] hover:text-[var(--ink)]';
+        : isHovered
+          ? 'text-[var(--primary)]'
+          : 'text-[var(--muted)] hover:text-[var(--ink)]';
 
     return (
         <Link
             href="/donations"
             onClick={onNavigate}
-            onMouseEnter={() => scramble(glitchTarget)}
-            onMouseLeave={() => scramble(original)}
-            className={`transition-colors pb-0.5 ${baseClass} ${isGlitching ? 'glitch-hack-active' : ''}`}
+            onMouseEnter={() => {
+                setIsHovered(true);
+                scramble(glitchTarget);
+            }}
+            onMouseLeave={() => {
+                setIsHovered(false);
+                scramble(original);
+            }}
+            className={`inline-grid items-center transition-colors pb-0.5 ${baseClass}`}
         >
-            <span>{text}</span>
+            <span aria-hidden="true" className="invisible select-none [grid-area:1/1]">
+                {original}
+            </span>
+            <span aria-hidden="true" className="invisible select-none [grid-area:1/1]">
+                {glitchTarget}
+            </span>
+            <span className={`[grid-area:1/1] ${isGlitching ? 'glitch-hack-active' : ''}`}>{text}</span>
         </Link>
     );
 }
