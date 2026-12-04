@@ -199,10 +199,7 @@ pub async fn membership_role(team_id: i64, user_id: i64) -> laravel::Result<Opti
     Ok(pivot.map(|row| TeamRole::from_db(&row.role)))
 }
 
-pub async fn personal_or_fallback_team(
-    user_id: i64,
-    excluding_team_id: Option<i64>,
-) -> laravel::Result<Option<Team>> {
+pub async fn personal_or_fallback_team(user_id: i64, excluding_team_id: Option<i64>) -> laravel::Result<Option<Team>> {
     let memberships = TeamUser::query().filter(TeamUser::user_id.eq(user_id)).get().await?;
     if memberships.is_empty() {
         return Ok(None);
@@ -343,12 +340,7 @@ pub async fn pending_invitations_for_email(email: &str) -> laravel::Result<Vec<P
         return Ok(Vec::new());
     }
 
-    let teams: HashMap<i64, String> = Team::query()
-        .get()
-        .await?
-        .into_iter()
-        .map(|t| (t.id, t.name))
-        .collect();
+    let teams: HashMap<i64, String> = Team::query().get().await?.into_iter().map(|t| (t.id, t.name)).collect();
     let users: HashMap<i64, String> = User::query()
         .get()
         .await?

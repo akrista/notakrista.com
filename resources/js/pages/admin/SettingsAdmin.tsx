@@ -23,23 +23,57 @@ interface LocaleRow {
     position: number;
 }
 
+interface AdminUserRow extends SharedUser {
+    roles?: string[];
+}
+
 interface RoleRow {
     id: number;
     name: string;
     guard_name: string;
+    permissions_count: number;
+    users_count: number;
+    permissions: string[];
+}
+
+interface PermissionItem {
+    name: string;
+    label: string;
+}
+
+interface PermissionGroup {
+    key: string;
+    label: string;
+    permissions: PermissionItem[];
+}
+
+interface PermissionCatalog {
+    total: number;
+    resources: PermissionGroup[];
+    custom: PermissionItem[];
 }
 
 interface SettingsAdminProps {
     section: 'home-phrases' | 'translations' | 'locales' | 'users' | 'roles';
     lines: LanguageLineRow[];
     locales: LocaleRow[];
-    users: SharedUser[];
+    users: AdminUserRow[];
     roles: RoleRow[];
+    permissionCatalog: PermissionCatalog;
 }
 
-export default function SettingsAdmin({ section, lines, locales, users, roles }: SettingsAdminProps) {
+export default function SettingsAdmin({
+    section,
+    lines,
+    locales,
+    users,
+    roles,
+    permissionCatalog,
+}: SettingsAdminProps) {
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<string | number | null>(null);
+    const [permTab, setPermTab] = useState<'resources' | 'custom'>('resources');
+    const [selectedUserRoles, setSelectedUserRoles] = useState<string[]>(['admin']);
 
     const phraseForm = useForm({
         key: '',
@@ -74,7 +108,9 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
         email: string;
         password: string;
         is_admin: boolean;
+        roles_csv: string;
         avatar_file: File | null;
+        remove_avatar: boolean;
     }>({
         name: '',
         username: '',
@@ -83,20 +119,73 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
         email: '',
         password: '',
         is_admin: true,
+        roles_csv: 'admin',
         avatar_file: null,
+        remove_avatar: false,
     });
 
-    const roleForm = useForm({
+    const roleForm = useForm<{
+        name: string;
+        guard_name: string;
+        permissions: string[];
+    }>({
         name: '',
         guard_name: 'web',
+        permissions: [],
     });
+
+    const allCatalogPermissions = [
+        ...permissionCatalog.resources.flatMap((g) => g.permissions.map((p) => p.name)),
+        ...permissionCatalog.custom.map((p) => p.name),
+    ];
+
+    const togglePermission = (permName: string) => {
+        const current = new Set(roleForm.data.permissions);
+        if (current.has(permName)) {
+            current.delete(permName);
+        } else {
+            current.add(permName);
+        }
+        roleForm.setData('permissions', Array.from(current));
+    };
+
+    const toggleGroupPermissions = (groupPerms: string[]) => {
+        const current = new Set(roleForm.data.permissions);
+        const allSelected = groupPerms.every((p) => current.has(p));
+        if (allSelected) {
+            for (const p of groupPerms) {
+                current.delete(p);
+            }
+        } else {
+            for (const p of groupPerms) {
+                current.add(p);
+            }
+        }
+        roleForm.setData('permissions', Array.from(current));
+    };
+
+    const toggleAllPermissions = () => {
+        if (roleForm.data.permissions.length >= allCatalogPermissions.length) {
+            roleForm.setData('permissions', []);
+        } else {
+            roleForm.setData('permissions', [...allCatalogPermissions]);
+        }
+    };
+
+    const toggleUserRole = (roleName: string) => {
+        const next = selectedUserRoles.includes(roleName)
+            ? selectedUserRoles.filter((r) => r !== roleName)
+            : [...selectedUserRoles, roleName];
+        setSelectedUserRoles(next);
+        userForm.setData('roles_csv', next.join(','));
+    };
 
     const titles: Record<SettingsAdminProps['section'], string> = {
         'home-phrases': 'Home Subtitle Phrases',
         translations: 'Database Translations',
         locales: 'Supported Locales',
         users: 'Studio Users',
-        roles: 'Access Roles',
+        roles: 'Access Roles & Permissions',
     };
 
     return (
@@ -117,7 +206,13 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                             transForm.reset();
                             localeForm.reset();
                             userForm.reset();
-                            roleForm.reset();
+                            setSelectedUserRoles(['admin']);
+                            roleForm.setData({
+                                name: '',
+                                guard_name: 'web',
+                                permissions: [],
+                            });
+                            setPermTab('resources');
                             setModalOpen(true);
                         }}
                         className="focus-ring-signature rounded bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase text-[var(--primary-ink)]"
@@ -238,6 +333,7 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                     <th className="px-4 py-3">Name</th>
                                     <th className="px-4 py-3">Username</th>
                                     <th className="px-4 py-3">Email</th>
+                                    <th className="px-4 py-3">Roles</th>
                                     <th className="px-4 py-3 text-center">Admin</th>
                                     <th className="px-4 py-3 text-center">2FA</th>
                                     <th className="px-4 py-3 text-right">Actions</th>
@@ -251,9 +347,49 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                             {u.username ? `@${u.username}` : '—'}
                                         </td>
                                         <td className="px-4 py-3">{u.email}</td>
+                                        <td className="px-4 py-3">
+                                            <div className="flex flex-wrap gap-1">
+                                                {(u.roles ?? []).length > 0 ? (
+                                                    (u.roles ?? []).map((roleName) => (
+                                                        <span
+                                                            key={roleName}
+                                                            className="rounded border border-[var(--primary)]/40 bg-[var(--primary)]/10 px-1.5 py-0.5 text-[10px] text-[var(--primary)]"
+                                                        >
+                                                            {roleName}
+                                                        </span>
+                                                    ))
+                                                ) : (
+                                                    <span className="text-[var(--muted)]">—</span>
+                                                )}
+                                            </div>
+                                        </td>
                                         <td className="px-4 py-3 text-center">{u.is_admin ? 'Yes' : 'No'}</td>
                                         <td className="px-4 py-3 text-center">{u.has_two_factor ? 'Enabled' : '—'}</td>
                                         <td className="flex justify-end gap-2 px-4 py-3">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setEditingId(u.id);
+                                                    const currentRoles = u.roles ?? [];
+                                                    setSelectedUserRoles(currentRoles);
+                                                    userForm.setData({
+                                                        name: u.name,
+                                                        username: u.username ?? '',
+                                                        firstname: u.firstname ?? '',
+                                                        lastname: u.lastname ?? '',
+                                                        email: u.email,
+                                                        password: '',
+                                                        is_admin: u.is_admin,
+                                                        roles_csv: currentRoles.join(','),
+                                                        avatar_file: null,
+                                                        remove_avatar: false,
+                                                    });
+                                                    setModalOpen(true);
+                                                }}
+                                                className="text-[var(--primary)] hover:underline"
+                                            >
+                                                Edit
+                                            </button>
                                             <button
                                                 type="button"
                                                 onClick={() => router.delete(`/admin/users/${u.id}`)}
@@ -276,6 +412,8 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                 <tr>
                                     <th className="px-4 py-3">Role</th>
                                     <th className="px-4 py-3">Guard</th>
+                                    <th className="px-4 py-3 text-center">Permissions</th>
+                                    <th className="px-4 py-3 text-center">Users</th>
                                     <th className="px-4 py-3 text-right">Actions</th>
                                 </tr>
                             </thead>
@@ -284,7 +422,29 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                     <tr key={r.id} className="hover:bg-[var(--surface-raised)]">
                                         <td className="px-4 py-3 font-semibold text-[var(--primary)]">{r.name}</td>
                                         <td className="px-4 py-3 text-[var(--muted)]">{r.guard_name}</td>
-                                        <td className="flex justify-end gap-2 px-4 py-3">
+                                        <td className="px-4 py-3 text-center">
+                                            <span className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-2 py-0.5">
+                                                {r.permissions_count} / {permissionCatalog.total}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-3 text-center">{r.users_count}</td>
+                                        <td className="flex justify-end gap-3 px-4 py-3">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setEditingId(r.id);
+                                                    roleForm.setData({
+                                                        name: r.name,
+                                                        guard_name: r.guard_name,
+                                                        permissions: [...r.permissions],
+                                                    });
+                                                    setPermTab('resources');
+                                                    setModalOpen(true);
+                                                }}
+                                                className="text-[var(--primary)] hover:underline"
+                                            >
+                                                Edit
+                                            </button>
                                             {r.name !== 'admin' && (
                                                 <button
                                                     type="button"
@@ -304,8 +464,12 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
 
                 {/* Modal */}
                 {modalOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-                        <div className="modal-lift w-full max-w-lg rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 font-mono text-xs">
+                    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-4">
+                        <div
+                            className={`modal-lift my-auto w-full ${
+                                section === 'roles' ? 'max-w-3xl' : 'max-w-lg'
+                            } max-h-[90vh] overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 font-mono text-xs`}
+                        >
                             <div className="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3">
                                 <h2 className="text-title font-sans text-[var(--ink)]">
                                     {editingId ? 'Edit Record' : 'New Record'}
@@ -361,20 +525,6 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                             onChange={(e) => phraseForm.setData('es', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
-                                    </label>
-                                    <label className="flex flex-col gap-1">
-                                        Avatar (optional)
-                                        <input
-                                            type="file"
-                                            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-                                            onChange={(e) =>
-                                                userForm.setData('avatar_file', e.target.files?.[0] ?? null)
-                                            }
-                                            className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
-                                        />
-                                        {userForm.errors.avatar_file && (
-                                            <span className="text-[var(--red)]">{userForm.errors.avatar_file}</span>
-                                        )}
                                     </label>
                                     <label className="flex items-center gap-2">
                                         <input
@@ -507,7 +657,8 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                 <form
                                     onSubmit={(e) => {
                                         e.preventDefault();
-                                        userForm.post('/admin/users', {
+                                        const url = editingId ? `/admin/users/${editingId}` : '/admin/users';
+                                        userForm.post(url, {
                                             forceFormData: true,
                                             onSuccess: () => setModalOpen(false),
                                         });
@@ -544,10 +695,10 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                         />
                                     </label>
                                     <label className="flex flex-col gap-1">
-                                        Password
+                                        {editingId ? 'Password (leave blank to keep current)' : 'Password'}
                                         <input
                                             type="password"
-                                            required
+                                            required={!editingId}
                                             value={userForm.data.password}
                                             onChange={(e) => userForm.setData('password', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
@@ -567,6 +718,27 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                             <span className="text-[var(--red)]">{userForm.errors.avatar_file}</span>
                                         )}
                                     </label>
+
+                                    {roles.length > 0 && (
+                                        <div className="flex flex-col gap-1.5 rounded border border-[var(--border)] bg-[var(--surface-raised)] p-3">
+                                            <span className="text-[11px] font-semibold uppercase text-[var(--muted)]">
+                                                Spatie Roles
+                                            </span>
+                                            <div className="flex flex-wrap gap-3">
+                                                {roles.map((r) => (
+                                                    <label key={r.id} className="flex items-center gap-1.5">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={selectedUserRoles.includes(r.name)}
+                                                            onChange={() => toggleUserRole(r.name)}
+                                                        />
+                                                        <span>{r.name}</span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
                                     <label className="flex items-center gap-2">
                                         <input
                                             type="checkbox"
@@ -579,7 +751,7 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                         type="submit"
                                         className="rounded bg-[var(--primary)] px-4 py-2 font-semibold uppercase text-[var(--primary-ink)]"
                                     >
-                                        Create User
+                                        {editingId ? 'Save User' : 'Create User'}
                                     </button>
                                 </form>
                             )}
@@ -588,27 +760,166 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                 <form
                                     onSubmit={(e) => {
                                         e.preventDefault();
-                                        roleForm.post('/admin/roles', {
+                                        const url = editingId ? `/admin/roles/${editingId}` : '/admin/roles';
+                                        roleForm.post(url, {
                                             onSuccess: () => setModalOpen(false),
                                         });
                                     }}
-                                    className="flex flex-col gap-3"
+                                    className="flex flex-col gap-4"
                                 >
-                                    <label className="flex flex-col gap-1">
-                                        Role Name
-                                        <input
-                                            type="text"
-                                            required
-                                            value={roleForm.data.name}
-                                            onChange={(e) => roleForm.setData('name', e.target.value)}
-                                            className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
-                                        />
-                                    </label>
+                                    <div className="grid gap-3 sm:grid-cols-2">
+                                        <label className="flex flex-col gap-1">
+                                            Role Name
+                                            <input
+                                                type="text"
+                                                required
+                                                disabled={Boolean(editingId && roleForm.data.name === 'admin')}
+                                                value={roleForm.data.name}
+                                                onChange={(e) => roleForm.setData('name', e.target.value)}
+                                                className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)] disabled:opacity-60"
+                                            />
+                                            {roleForm.errors.name && (
+                                                <span className="text-[var(--red)]">{roleForm.errors.name}</span>
+                                            )}
+                                        </label>
+
+                                        <label className="flex flex-col gap-1">
+                                            Guard Name
+                                            <input
+                                                type="text"
+                                                disabled
+                                                value={roleForm.data.guard_name}
+                                                className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--muted)]"
+                                            />
+                                        </label>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2">
+                                        <label className="flex cursor-pointer items-center gap-2 font-semibold text-[var(--ink)]">
+                                            <input
+                                                type="checkbox"
+                                                checked={
+                                                    allCatalogPermissions.length > 0 &&
+                                                    roleForm.data.permissions.length >= allCatalogPermissions.length
+                                                }
+                                                onChange={toggleAllPermissions}
+                                            />
+                                            <span>Select all permissions</span>
+                                        </label>
+                                        <span className="text-[11px] text-[var(--muted)]">
+                                            {roleForm.data.permissions.length} / {permissionCatalog.total} selected
+                                        </span>
+                                    </div>
+
+                                    <div className="flex gap-2 border-b border-[var(--border)] pb-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setPermTab('resources')}
+                                            className={`rounded px-3 py-1.5 font-semibold uppercase ${
+                                                permTab === 'resources'
+                                                    ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
+                                                    : 'bg-[var(--surface-raised)] text-[var(--muted)] hover:text-[var(--ink)]'
+                                            }`}
+                                        >
+                                            Resources ({permissionCatalog.resources.length})
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setPermTab('custom')}
+                                            className={`rounded px-3 py-1.5 font-semibold uppercase ${
+                                                permTab === 'custom'
+                                                    ? 'bg-[var(--primary)] text-[var(--primary-ink)]'
+                                                    : 'bg-[var(--surface-raised)] text-[var(--muted)] hover:text-[var(--ink)]'
+                                            }`}
+                                        >
+                                            Custom Permissions ({permissionCatalog.custom.length})
+                                        </button>
+                                    </div>
+
+                                    {permTab === 'resources' && (
+                                        <div className="grid max-h-[45vh] gap-3 overflow-y-auto pr-1">
+                                            {permissionCatalog.resources.map((group) => {
+                                                const groupPermNames = group.permissions.map((p) => p.name);
+                                                const selectedCount = groupPermNames.filter((n) =>
+                                                    roleForm.data.permissions.includes(n),
+                                                ).length;
+                                                const allGroupSelected = selectedCount === groupPermNames.length;
+
+                                                return (
+                                                    <div
+                                                        key={group.key}
+                                                        className="rounded border border-[var(--border)] bg-[var(--surface-raised)] p-3"
+                                                    >
+                                                        <div className="mb-2 flex items-center justify-between border-b border-[var(--border)] pb-2">
+                                                            <div>
+                                                                <span className="font-sans text-xs font-semibold text-[var(--ink)]">
+                                                                    {group.label}
+                                                                </span>
+                                                                <span className="ml-2 text-[10px] text-[var(--muted)]">
+                                                                    ({group.key})
+                                                                </span>
+                                                            </div>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => toggleGroupPermissions(groupPermNames)}
+                                                                className="text-[11px] text-[var(--primary)] hover:underline"
+                                                            >
+                                                                {allGroupSelected ? 'Deselect all' : 'Select all'} (
+                                                                {selectedCount}/{groupPermNames.length})
+                                                            </button>
+                                                        </div>
+                                                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                                            {group.permissions.map((perm) => (
+                                                                <label
+                                                                    key={perm.name}
+                                                                    className="flex cursor-pointer items-center gap-1.5 text-[11px] text-[var(--ink)]"
+                                                                >
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        checked={roleForm.data.permissions.includes(
+                                                                            perm.name,
+                                                                        )}
+                                                                        onChange={() => togglePermission(perm.name)}
+                                                                    />
+                                                                    <span>{perm.label}</span>
+                                                                </label>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+
+                                    {permTab === 'custom' && (
+                                        <div className="rounded border border-[var(--border)] bg-[var(--surface-raised)] p-3">
+                                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                {permissionCatalog.custom.map((perm) => (
+                                                    <label
+                                                        key={perm.name}
+                                                        className="flex cursor-pointer items-center gap-2 text-[11px] text-[var(--ink)]"
+                                                    >
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={roleForm.data.permissions.includes(perm.name)}
+                                                            onChange={() => togglePermission(perm.name)}
+                                                        />
+                                                        <span>
+                                                            {perm.label}{' '}
+                                                            <span className="text-[var(--muted)]">({perm.name})</span>
+                                                        </span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
                                     <button
                                         type="submit"
+                                        disabled={roleForm.processing}
                                         className="rounded bg-[var(--primary)] px-4 py-2 font-semibold uppercase text-[var(--primary-ink)]"
                                     >
-                                        Create Role
+                                        {editingId ? 'Save Role & Permissions' : 'Create Role'}
                                     </button>
                                 </form>
                             )}

@@ -14,9 +14,7 @@ async fn core_public_pages_render_expected_inertia_components(app: Application) 
 }
 
 #[laravel::test]
-async fn illustrated_error_pages_and_svg_assets_render_for_404_and_403(
-    app: Application,
-) -> laravel::Result<()> {
+async fn illustrated_error_pages_and_svg_assets_render_for_404_and_403(app: Application) -> laravel::Result<()> {
     app.get("/this-page-does-not-exist")
         .await
         .assert_status(404)

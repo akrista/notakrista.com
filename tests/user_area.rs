@@ -9,9 +9,7 @@ use laravel::testing::prelude::*;
 async fn guests_redirect_to_login_and_authenticated_users_reach_team_dashboard(
     app: Application,
 ) -> laravel::Result<()> {
-    app.get("/team/admin-team/dashboard")
-        .await
-        .assert_redirect_to("/login");
+    app.get("/team/admin-team/dashboard").await.assert_redirect_to("/login");
     app.get("/settings/profile").await.assert_redirect_to("/login");
     app.get("/settings").await.assert_redirect_to("/login");
 
@@ -59,9 +57,7 @@ async fn guests_redirect_to_login_and_authenticated_users_reach_team_dashboard(
 }
 
 #[laravel::test]
-async fn registration_email_verification_and_profile_access_work_end_to_end(
-    app: Application,
-) -> laravel::Result<()> {
+async fn registration_email_verification_and_profile_access_work_end_to_end(app: Application) -> laravel::Result<()> {
     let fake_mail = mail::fake();
 
     let reg = app
@@ -127,9 +123,7 @@ async fn registration_email_verification_and_profile_access_work_end_to_end(
 }
 
 #[laravel::test]
-async fn team_creation_rename_invitations_roles_and_deletion_work(
-    app: Application,
-) -> laravel::Result<()> {
+async fn team_creation_rename_invitations_roles_and_deletion_work(app: Application) -> laravel::Result<()> {
     let fake_mail = mail::fake();
 
     let owner = create!(User::factory() {
@@ -230,9 +224,7 @@ async fn team_creation_rename_invitations_roles_and_deletion_work(
 }
 
 #[laravel::test]
-async fn password_confirmation_gate_and_password_reset_flow_work(
-    app: Application,
-) -> laravel::Result<()> {
+async fn password_confirmation_gate_and_password_reset_flow_work(app: Application) -> laravel::Result<()> {
     let fake_mail = mail::fake();
 
     let user = create!(User::factory() {
@@ -393,6 +385,21 @@ async fn api_user_expired_invitation_pruning_legacy_redirects_and_smtp_qr_helper
     let uri = build_otpauth_uri("notakrista.com", "apiadmin@example.com", "JBSWY3DPEHPK3PXP");
     let svg = build_qr_svg(&uri).expect("qr svg");
     assert!(svg.contains("<svg"));
+
+    // Verify passkey discovery and WebAuthn login challenge endpoints
+    let endpoints = app.get("/.well-known/passkey-endpoints").await;
+    endpoints.assert_ok();
+    let endpoints_body: serde_json::Value = endpoints.json();
+    assert!(
+        endpoints_body["enroll"]
+            .as_str()
+            .is_some_and(|u| u.ends_with("/settings/security"))
+    );
+
+    let login_opts = app.get("/passkeys/login/options").await;
+    login_opts.assert_ok();
+    let opts_body: serde_json::Value = login_opts.json();
+    assert!(opts_body["options"]["challenge"].as_str().is_some());
 
     Ok(())
 }

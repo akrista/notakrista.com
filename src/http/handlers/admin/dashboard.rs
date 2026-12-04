@@ -81,9 +81,7 @@ pub async fn redirect_legacy_tenant_root(Params(_tenant): Params<String>) -> Red
     Redirect::to("/admin").permanent()
 }
 
-pub async fn redirect_legacy_tenant_resource(
-    Params((_tenant, resource)): Params<(String, String)>,
-) -> Redirect {
+pub async fn redirect_legacy_tenant_resource(Params((_tenant, resource)): Params<(String, String)>) -> Redirect {
     let target = match resource.as_str() {
         "budget-page" => "/admin/budget".to_string(),
         "warframe-accounts" => "/admin/warframe".to_string(),

@@ -1,17 +1,20 @@
 use std::collections::HashMap;
 
 use laravel::auth::Authenticated;
+use laravel::container::Inject;
 use laravel::db::{self, Json, col};
 use laravel::hash::Password;
 use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
-use laravel::model::{create, update};
+use laravel::model::{Model, create, update};
 use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde::Serialize;
+use spatie_permission::PermissionRegistrar;
 
-use crate::models::{LanguageLine, Locale, Role, SharedAuthUser, User};
+use crate::models::{LanguageLine, Locale, Permission, Role, SharedAuthUser, User};
 use crate::services::media_uploads::store_uploaded_image;
+use crate::services::permissions_catalog::{PermissionCatalogPayload, build_permission_catalog};
 
 #[derive(Serialize)]
 struct AdminLanguageLineRow {
@@ -21,6 +24,23 @@ struct AdminLanguageLineRow {
     en: String,
     es: String,
     is_active: bool,
+}
+
+#[derive(Serialize)]
+struct AdminUserRow {
+    #[serde(flatten)]
+    user: SharedAuthUser,
+    roles: Vec<String>,
+}
+
+#[derive(Serialize)]
+struct AdminRoleRow {
+    id: i64,
+    name: String,
+    guard_name: String,
+    permissions_count: usize,
+    users_count: usize,
+    permissions: Vec<String>,
 }
 
 #[laravel::input]
@@ -86,6 +106,7 @@ pub struct AdminUserForm {
     pub password: Option<Password>,
     #[serde(default)]
     pub is_admin: bool,
+    pub roles_csv: Option<String>,
     pub avatar_file: Option<UploadedFile>,
     #[serde(default)]
     pub remove_avatar: bool,
@@ -97,6 +118,49 @@ pub struct RoleForm {
     #[validate(required, max_length(255))]
     pub name: String,
     pub guard_name: Option<String>,
+    #[serde(default)]
+    pub permissions: Vec<String>,
+}
+
+fn empty_catalog() -> PermissionCatalogPayload {
+    PermissionCatalogPayload {
+        total: 0,
+        resources: Vec::new(),
+        custom: Vec::new(),
+    }
+}
+
+fn parse_roles_csv(raw: Option<&str>) -> Option<Vec<String>> {
+    let csv = raw?;
+    let parsed: Vec<String> = csv
+        .split(',')
+        .map(|part| part.trim().to_lowercase())
+        .filter(|part| !part.is_empty())
+        .collect();
+    Some(parsed)
+}
+
+async fn load_admin_roles(registrar: &PermissionRegistrar) -> laravel::Result<Vec<AdminRoleRow>> {
+    let roles = Role::query().order_by(Role::name.asc()).get().await?;
+    let mut rows = Vec::with_capacity(roles.len());
+
+    for role in roles {
+        let assignments = registrar.role(&role).await?;
+        let mut perm_names: Vec<String> = assignments.permissions().await?.into_iter().map(|p| p.name).collect();
+        perm_names.sort();
+
+        let assigned_users = assignments.models(User::META.morph, None).await?;
+        rows.push(AdminRoleRow {
+            id: role.id,
+            name: role.name,
+            guard_name: role.guard_name,
+            permissions_count: perm_names.len(),
+            users_count: assigned_users.len(),
+            permissions: perm_names,
+        });
+    }
+
+    Ok(rows)
 }
 
 pub async fn home_phrases_index() -> laravel::Result<Page> {
@@ -124,8 +188,9 @@ pub async fn home_phrases_index() -> laravel::Result<Page> {
             section => "home-phrases",
             lines => formatted,
             locales => Vec::<Locale>::new(),
-            users => Vec::<SharedAuthUser>::new(),
-            roles => Vec::<Role>::new(),
+            users => Vec::<AdminUserRow>::new(),
+            roles => Vec::<AdminRoleRow>::new(),
+            permissionCatalog => empty_catalog(),
         },
     ))
 }
@@ -211,8 +276,9 @@ pub async fn translations_index() -> laravel::Result<Page> {
             section => "translations",
             lines => formatted,
             locales => Vec::<Locale>::new(),
-            users => Vec::<SharedAuthUser>::new(),
-            roles => Vec::<Role>::new(),
+            users => Vec::<AdminUserRow>::new(),
+            roles => Vec::<AdminRoleRow>::new(),
+            permissionCatalog => empty_catalog(),
         },
     ))
 }
@@ -289,8 +355,9 @@ pub async fn locales_index() -> laravel::Result<Page> {
             section => "locales",
             lines => Vec::<AdminLanguageLineRow>::new(),
             locales => locales,
-            users => Vec::<SharedAuthUser>::new(),
-            roles => Vec::<Role>::new(),
+            users => Vec::<AdminUserRow>::new(),
+            roles => Vec::<AdminRoleRow>::new(),
+            permissionCatalog => empty_catalog(),
         },
     ))
 }
@@ -356,13 +423,23 @@ pub async fn locales_destroy(Params(id): Params<String>) -> laravel::Result<Redi
     Ok(Redirect::to("/admin/locales").with("status", "Locale deleted."))
 }
 
-pub async fn users_index() -> laravel::Result<Page> {
+pub async fn users_index(registrar: Inject<PermissionRegistrar>) -> laravel::Result<Page> {
     let users = User::query()
         .filter(User::deleted_at.is_null())
         .order_by(User::id.asc())
         .get()
         .await?;
-    let shared: Vec<SharedAuthUser> = users.iter().map(User::to_shared).collect();
+
+    let mut rows = Vec::with_capacity(users.len());
+    for user in &users {
+        let assigned = registrar.for_model(user)?.get_role_names().await?;
+        rows.push(AdminUserRow {
+            user: user.to_shared(),
+            roles: assigned,
+        });
+    }
+
+    let roles = load_admin_roles(&registrar).await?;
 
     Ok(inertia::render(
         "admin/SettingsAdmin",
@@ -370,13 +447,17 @@ pub async fn users_index() -> laravel::Result<Page> {
             section => "users",
             lines => Vec::<AdminLanguageLineRow>::new(),
             locales => Vec::<Locale>::new(),
-            users => shared,
-            roles => Vec::<Role>::new(),
+            users => rows,
+            roles => roles,
+            permissionCatalog => empty_catalog(),
         },
     ))
 }
 
-pub async fn users_store(Valid(form): Valid<AdminUserForm>) -> laravel::Result<Redirect> {
+pub async fn users_store(
+    registrar: Inject<PermissionRegistrar>,
+    Valid(form): Valid<AdminUserForm>,
+) -> laravel::Result<Redirect> {
     let Some(password) = form.password else {
         invalid!(password => "A password is required when creating a user.");
     };
@@ -402,7 +483,7 @@ pub async fn users_store(Valid(form): Valid<AdminUserForm>) -> laravel::Result<R
         None
     };
 
-    create!(User {
+    let created = create!(User {
         name: form.name,
         username: uname,
         firstname: form.firstname,
@@ -415,10 +496,21 @@ pub async fn users_store(Valid(form): Valid<AdminUserForm>) -> laravel::Result<R
     })
     .await?;
 
+    if let Some(desired_roles) = parse_roles_csv(form.roles_csv.as_deref()) {
+        registrar.for_model(&created)?.sync_roles(desired_roles).await?;
+    } else if form.is_admin {
+        let _ = registrar.find_or_create_role("admin", "web", None).await?;
+        registrar.for_model(&created)?.assign_role("admin").await?;
+    }
+
     Ok(Redirect::to("/admin/users").with("status", "User created."))
 }
 
-pub async fn users_update(Params(id): Params<i64>, Valid(form): Valid<AdminUserForm>) -> laravel::Result<Redirect> {
+pub async fn users_update(
+    registrar: Inject<PermissionRegistrar>,
+    Params(id): Params<i64>,
+    Valid(form): Valid<AdminUserForm>,
+) -> laravel::Result<Redirect> {
     let mut target = User::query()
         .filter(User::id.eq(id) & User::deleted_at.is_null())
         .first()
@@ -464,6 +556,10 @@ pub async fn users_update(Params(id): Params<i64>, Valid(form): Valid<AdminUserF
         .await?;
     }
 
+    if let Some(desired_roles) = parse_roles_csv(form.roles_csv.as_deref()) {
+        registrar.for_model(&target)?.sync_roles(desired_roles).await?;
+    }
+
     Ok(Redirect::to("/admin/users").with("status", "User updated."))
 }
 
@@ -486,8 +582,17 @@ pub async fn users_destroy(current: Authenticated<User>, Params(id): Params<i64>
     Ok(Redirect::to("/admin/users").with("status", "User archived."))
 }
 
-pub async fn roles_index() -> laravel::Result<Page> {
-    let roles = Role::query().order_by(Role::name.asc()).get().await?;
+pub async fn roles_index(registrar: Inject<PermissionRegistrar>) -> laravel::Result<Page> {
+    let roles = load_admin_roles(&registrar).await?;
+    let persisted_permissions: Vec<String> = Permission::query()
+        .filter(Permission::guard_name.eq("web"))
+        .order_by(Permission::name.asc())
+        .get()
+        .await?
+        .into_iter()
+        .map(|p| p.name)
+        .collect();
+    let catalog = build_permission_catalog(&persisted_permissions);
 
     Ok(inertia::render(
         "admin/SettingsAdmin",
@@ -495,35 +600,90 @@ pub async fn roles_index() -> laravel::Result<Page> {
             section => "roles",
             lines => Vec::<AdminLanguageLineRow>::new(),
             locales => Vec::<Locale>::new(),
-            users => Vec::<SharedAuthUser>::new(),
+            users => Vec::<AdminUserRow>::new(),
             roles => roles,
+            permissionCatalog => catalog,
         },
     ))
 }
 
-pub async fn roles_store(Valid(form): Valid<RoleForm>) -> laravel::Result<Redirect> {
+pub async fn roles_store(
+    registrar: Inject<PermissionRegistrar>,
+    Valid(form): Valid<RoleForm>,
+) -> laravel::Result<Redirect> {
     let name = form.name.trim().to_lowercase();
-    if Role::query().filter(Role::name.eq(&name)).first().await?.is_some() {
-        invalid!(name => "A role with that name already exists.");
+    let guard = form
+        .guard_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|g| !g.is_empty())
+        .unwrap_or("web")
+        .to_string();
+
+    if Role::query()
+        .filter(Role::name.eq(&name) & Role::guard_name.eq(&guard))
+        .first()
+        .await?
+        .is_some()
+    {
+        invalid!(name => "A role with that name already exists for this guard.");
     }
 
-    create!(Role {
-        name: name,
-        guard_name: form.guard_name.unwrap_or_else(|| "web".to_string()),
-    })
-    .await?;
+    let role = registrar.create_role(&name, &guard, None).await?;
+
+    for perm_name in &form.permissions {
+        let _ = registrar.find_or_create_permission(perm_name, &guard).await?;
+    }
+    registrar.role(&role).await?.sync_permissions(form.permissions).await?;
 
     Ok(Redirect::to("/admin/roles").with("status", "Role created."))
 }
 
-pub async fn roles_destroy(Params(id): Params<i64>) -> laravel::Result<Redirect> {
+pub async fn roles_update(
+    registrar: Inject<PermissionRegistrar>,
+    Params(id): Params<i64>,
+    Valid(form): Valid<RoleForm>,
+) -> laravel::Result<Redirect> {
+    let mut role = Role::query().filter(Role::id.eq(id)).first().await?.or_abort(404)?;
+
+    let desired_name = if role.name == "admin" {
+        "admin".to_string()
+    } else {
+        form.name.trim().to_lowercase()
+    };
+
+    if desired_name != role.name {
+        if Role::query()
+            .filter(Role::name.eq(&desired_name) & Role::guard_name.eq(&role.guard_name) & Role::id.ne(role.id))
+            .first()
+            .await?
+            .is_some()
+        {
+            invalid!(name => "A role with that name already exists for this guard.");
+        }
+
+        update!(role { name: desired_name }).await?;
+    }
+
+    for perm_name in &form.permissions {
+        let _ = registrar.find_or_create_permission(perm_name, &role.guard_name).await?;
+    }
+    registrar.role(&role).await?.sync_permissions(form.permissions).await?;
+
+    Ok(Redirect::to("/admin/roles").with("status", "Role permissions updated."))
+}
+
+pub async fn roles_destroy(
+    registrar: Inject<PermissionRegistrar>,
+    Params(id): Params<i64>,
+) -> laravel::Result<Redirect> {
     let role = Role::query().filter(Role::id.eq(id)).first().await?.or_abort(404)?;
 
     if role.name == "admin" {
         return Ok(Redirect::to("/admin/roles").with("error", "The core admin role cannot be deleted."));
     }
 
-    db::table("roles").filter(col("id").eq(id)).delete().await?;
+    registrar.delete_role(&role).await?;
 
     Ok(Redirect::to("/admin/roles").with("status", "Role deleted."))
 }

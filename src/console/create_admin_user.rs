@@ -1,7 +1,9 @@
 use laravel::console::{Console, command};
 use laravel::model::{create, update};
 
-use crate::models::{Role, RoleUser, Team, TeamUser, User};
+use spatie_permission::PermissionRegistrar;
+
+use crate::models::{Team, TeamUser, User};
 
 /// Create or update an administrator account for nk. studio.
 #[command("admin:create-user")]
@@ -46,20 +48,9 @@ pub async fn create_admin_user(
         .await?
     };
 
-    if let Some(admin_role) = Role::query().filter(Role::name.eq("admin")).first().await? {
-        let has_role = RoleUser::query()
-            .filter(RoleUser::role_id.eq(admin_role.id) & RoleUser::user_id.eq(user.id))
-            .first()
-            .await?
-            .is_some();
-        if !has_role {
-            create!(RoleUser {
-                role_id: admin_role.id,
-                user_id: user.id,
-            })
-            .await?;
-        }
-    }
+    let registrar = laravel::resolve::<PermissionRegistrar>().await?;
+    let _ = registrar.find_or_create_role("admin", "web", None).await?;
+    registrar.for_model(&user)?.assign_role("admin").await?;
 
     let mut user = user;
     let slug = format!("{normalized_username}-team");

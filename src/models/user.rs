@@ -56,6 +56,12 @@ impl From<&User> for Address {
     }
 }
 
+impl laravel_passkey::PasskeyAuthenticatable for User {
+    fn passkey_display_name(&self) -> String {
+        self.display_name()
+    }
+}
+
 impl User {
     pub fn has_confirmed_two_factor(&self) -> bool {
         self.two_factor_secret.is_some() && self.two_factor_confirmed_at.is_some()

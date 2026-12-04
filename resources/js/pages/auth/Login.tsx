@@ -7,6 +7,7 @@ import {
     InfoCircleIcon,
     PasswordInput,
 } from '../../components/FluxPrimitives';
+import { PasskeyVerify } from '../../components/PasskeyControls';
 import AuthCardLayout from '../../layouts/AuthCardLayout';
 
 interface TeamInvitationBanner {
@@ -56,6 +57,8 @@ export default function Login({ teamInvitation }: LoginProps) {
                     <span>Log in to join the &ldquo;{teamInvitation.teamName}&rdquo; team.</span>
                 </div>
             )}
+
+            <PasskeyVerify remember={data.remember} invitation={data.invitation} />
 
             <form onSubmit={submit} className="flex flex-col gap-6">
                 <div className="grid gap-2">

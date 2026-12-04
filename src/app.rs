@@ -1,17 +1,30 @@
 use laravel::config::mail::MailerConfig;
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
+use laravel_passkey::{PasskeysConfig, PasskeysServiceProvider};
 
 use crate::config::services::SmtpConfig;
 use crate::http::middleware::HandleInertiaRequests;
-use crate::models::User;
+use crate::models::{Role, User};
 use crate::routes;
 use crate::services::smtp_transport::SmtpMailer;
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
+        .with_providers(|providers| {
+            providers.add(spatie_permission::service_provider::<User, Role>());
+            providers.add(
+                PasskeysServiceProvider::<User>::new()
+                    .ignore_routes()
+                    .authorize_login_using(|_request, user, _passkey| Ok(user.deleted_at.is_none())),
+            );
+        })
         .with_config(|config, _env| {
             config.mail.add_mailer("smtp", MailerConfig::custom("smtp"));
+
+            let passkeys = config.section_mut::<PasskeysConfig>();
+            passkeys.redirect = "/dashboard".to_owned();
+            passkeys.password_confirm_url = "/user/confirm-password".to_owned();
         })
         .with_services(|app| {
             app.mail().extend("smtp", async |app, _definition| {

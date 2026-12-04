@@ -5,6 +5,7 @@ use crate::http::handlers::{
     admin, auth, character, donations, inventory, pages, user_auth, user_settings, user_teams, welcome,
 };
 use crate::http::middleware::{require_admin, require_password_confirmation};
+use crate::models::User;
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -16,10 +17,13 @@ pub fn routes(route: &mut Router) {
     route.get("/character", character::show);
     route.get("/inventory", inventory::show);
     route.get("/api/user", user_auth::api_user);
+    route.get("/.well-known/passkey-endpoints", user_auth::passkey_endpoints);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", user_auth::show_login);
         route.post("/login", user_auth::login);
+        route.get("/passkeys/login/options", laravel_passkey::http::login_options::<User>);
+        route.post("/passkeys/login", user_auth::passkey_login);
         route.get("/register", user_auth::show_register);
         route.post("/register", user_auth::register);
         route.get("/forgot-password", user_auth::show_forgot_password);
@@ -45,6 +49,11 @@ pub fn routes(route: &mut Router) {
 
         route.get("/user/confirm-password", user_auth::show_confirm_password);
         route.post("/user/confirm-password", user_auth::confirm_password);
+        route.get(
+            "/passkeys/confirm/options",
+            laravel_passkey::http::confirm_options::<User>,
+        );
+        route.post("/passkeys/confirm", user_auth::passkey_confirm);
 
         route.get("/invitations/{invitation}/accept", user_teams::accept_invitation);
         route.post("/invitations/{invitation}/decline", user_teams::decline_invitation);
@@ -95,6 +104,12 @@ pub fn routes(route: &mut Router) {
                     "/settings/security/two-factor/disable",
                     user_settings::disable_two_factor,
                 );
+                route.get(
+                    "/user/passkeys/options",
+                    laravel_passkey::http::registration_options::<User>,
+                );
+                route.post("/user/passkeys", laravel_passkey::http::store::<User>);
+                route.delete("/user/passkeys/{passkey}", laravel_passkey::http::destroy::<User>);
             });
         });
     });
@@ -203,6 +218,7 @@ pub fn routes(route: &mut Router) {
 
         route.get("/admin/roles", admin::settings::roles_index);
         route.post("/admin/roles", admin::settings::roles_store);
+        route.post("/admin/roles/{id}", admin::settings::roles_update);
         route.delete("/admin/roles/{id}", admin::settings::roles_destroy);
 
         route.get("/admin/{tenant}", admin::dashboard::redirect_legacy_tenant_root);

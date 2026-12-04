@@ -44,9 +44,7 @@ impl SmtpMailer {
         let mut builder = if scheme == "smtps" || port == 465 {
             AsyncSmtpTransport::<Tokio1Executor>::relay(host)
                 .map_err(|e| SmtpError(format!("smtp implicit TLS relay error: {e}")))?
-        } else if scheme == "plain"
-            || (!has_credentials && matches!(host, "127.0.0.1" | "localhost") && port != 587)
-        {
+        } else if scheme == "plain" || (!has_credentials && matches!(host, "127.0.0.1" | "localhost") && port != 587) {
             AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(host)
         } else {
             AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(host)
@@ -79,12 +77,7 @@ impl Transport for SmtpMailer {
             .map_err(|e| SmtpError(format!("invalid MAIL_FROM_ADDRESS: {e}")))?;
 
         let mut recipients: Vec<LettreAddress> = Vec::new();
-        for addr in email
-            .to()
-            .iter()
-            .chain(email.cc().iter())
-            .chain(email.bcc().iter())
-        {
+        for addr in email.to().iter().chain(email.cc().iter()).chain(email.bcc().iter()) {
             let parsed: LettreAddress = addr
                 .email()
                 .parse()
@@ -94,8 +87,8 @@ impl Transport for SmtpMailer {
             }
         }
 
-        let envelope = Envelope::new(Some(sender), recipients)
-            .map_err(|e| SmtpError(format!("invalid SMTP envelope: {e}")))?;
+        let envelope =
+            Envelope::new(Some(sender), recipients).map_err(|e| SmtpError(format!("invalid SMTP envelope: {e}")))?;
 
         let raw_mime = email.to_mime().await?;
 

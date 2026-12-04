@@ -2,13 +2,7 @@ use laravel::http::UploadedFile;
 use laravel::validation::InvalidInput;
 
 const MAX_IMAGE_BYTES: u64 = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_MIMES: &[&str] = &[
-    "image/png",
-    "image/jpeg",
-    "image/webp",
-    "image/gif",
-    "image/avif",
-];
+const ALLOWED_IMAGE_MIMES: &[&str] = &["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
 
 pub async fn store_uploaded_image(
     file: &UploadedFile,

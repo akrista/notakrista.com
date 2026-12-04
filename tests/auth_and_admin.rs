@@ -269,5 +269,26 @@ async fn backoffice_pages_crud_and_schedule_actions_work_end_to_end(app: Applica
         Some("/images/qr/binance.png")
     );
 
+    // Verify all 142 Spatie permissions are seeded and assigned to the core admin role
+    let registrar = laravel::resolve::<spatie_permission::PermissionRegistrar>().await?;
+    let admin_role = registrar.find_role("admin", "web", None).await?;
+    let assigned_perms = registrar.role(&admin_role).await?.permissions().await?;
+    assert_eq!(assigned_perms.len(), 142);
+
+    // Verify creating a custom role with selected permissions via /admin/roles
+    app.post("/admin/roles")
+        .acting_as(&admin)
+        .json(serde_json::json!({
+            "name": "auditor",
+            "guard_name": "web",
+            "permissions": ["view_any_transaction", "view_pulse"],
+        }))
+        .await
+        .assert_redirect_to("/admin/roles");
+
+    let auditor = registrar.find_role("auditor", "web", None).await?;
+    let auditor_perms = registrar.role(&auditor).await?.permissions().await?;
+    assert_eq!(auditor_perms.len(), 2);
+
     Ok(())
 }

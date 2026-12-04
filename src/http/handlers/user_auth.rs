@@ -235,7 +235,12 @@ pub async fn register(
         invalid!(username => "A username is required.");
     }
 
-    if User::query().filter(User::email.eq(&form.email)).first().await?.is_some() {
+    if User::query()
+        .filter(User::email.eq(&form.email))
+        .first()
+        .await?
+        .is_some()
+    {
         invalid!(email => "That email address is already registered.");
     }
 
@@ -399,10 +404,7 @@ pub async fn send_reset_link(
 }
 
 #[laravel::auth::page(reset_password)]
-pub async fn show_reset_password(
-    Params(token): Params<String>,
-    Query(query): Query<ResetPasswordQuery>,
-) -> Page {
+pub async fn show_reset_password(Params(token): Params<String>, Query(query): Query<ResetPasswordQuery>) -> Page {
     inertia::render(
         "auth/ResetPassword",
         props! {
@@ -500,11 +502,7 @@ pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redir
 }
 
 pub async fn api_user(request: Request) -> laravel::Result<Response> {
-    let Some(user) = request
-        .user::<User>()
-        .await?
-        .filter(|u| u.deleted_at.is_none())
-    else {
+    let Some(user) = request.user::<User>().await?.filter(|u| u.deleted_at.is_none()) else {
         return Ok((
             laravel::http::StatusCode::UNAUTHORIZED,
             Json(serde_json::json!({ "message": "Unauthenticated." })),
@@ -513,4 +511,148 @@ pub async fn api_user(request: Request) -> laravel::Result<Response> {
     };
 
     Ok(Json(user.to_shared()).into_response())
+}
+
+pub async fn passkey_endpoints() -> Json<serde_json::Value> {
+    let security_url = laravel::url::to("/settings/security");
+    Json(serde_json::json!({
+        "enroll": security_url,
+        "manage": security_url,
+    }))
+}
+
+fn parse_passkey_assertion(
+    input: &serde_json::Map<String, serde_json::Value>,
+) -> laravel::Result<(
+    laravel_passkey::webauthn_proto::PublicKeyCredential,
+    bool,
+    Option<String>,
+)> {
+    let Some(raw_cred) = input.get("credential").filter(|v| !v.is_null()) else {
+        invalid!(credential => "The credential field is required.");
+    };
+
+    let Ok(credential) =
+        serde_json::from_value::<laravel_passkey::webauthn_proto::PublicKeyCredential>(raw_cred.clone())
+    else {
+        invalid!(credential => "Invalid credential format.");
+    };
+
+    let remember = match input.get("remember") {
+        None | Some(serde_json::Value::Null) => false,
+        Some(serde_json::Value::Bool(b)) => *b,
+        Some(serde_json::Value::Number(n)) => n.as_i64() == Some(1),
+        Some(serde_json::Value::String(s)) => matches!(s.as_str(), "1" | "true"),
+        Some(_) => false,
+    };
+
+    let invitation = input
+        .get("invitation")
+        .and_then(serde_json::Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned);
+
+    Ok((credential, remember, invitation))
+}
+
+pub async fn passkey_login(auth: Auth<User>, session: Session, mut request: Request) -> laravel::Result<Response> {
+    let limit = Limit::per_minute(6);
+    let rate_key = format!("passkey-login:{}", request.ip());
+    rate_limit::check(&rate_key, limit).await??;
+
+    request.load_input().await?;
+    let input = request
+        .parse::<serde_json::Map<String, serde_json::Value>>()
+        .unwrap_or_default();
+    let (credential, remember, invitation) = parse_passkey_assertion(&input)?;
+
+    let options = session
+        .pull::<String>(laravel_passkey::http::VERIFICATION_OPTIONS)
+        .filter(|serialized| !serialized.is_empty())
+        .and_then(|serialized| laravel_passkey::VerificationOptions::from_json(&serialized).ok());
+
+    let Some(options) = options else {
+        rate_limit::hit(&rate_key, limit).await?;
+        invalid!(credential => "Passkey verification session expired. Please try again.");
+    };
+
+    let passkey = match laravel_passkey::actions::verify_passkey::<User>(&credential, &options, None).await {
+        Ok(pk) => pk,
+        Err(err) => {
+            rate_limit::hit(&rate_key, limit).await?;
+            return Err(err);
+        }
+    };
+
+    let Some(mut user) = passkey.user::<User>().await?.filter(|u| u.deleted_at.is_none()) else {
+        rate_limit::hit(&rate_key, limit).await?;
+        invalid!(credential => "Unable to sign in with this account.");
+    };
+
+    rate_limit::clear(&rate_key).await?;
+
+    auth.login(&user).remember(remember).await?;
+    session.put(PASSWORD_CONFIRMED_AT_KEY, laravel::now().timestamp().as_second());
+
+    let team = ensure_current_team(&mut user).await?;
+    let target = if let Some(code) = invitation {
+        format!("/invitations/{code}/accept")
+    } else if let Some(intended) = session.pull::<String>("url.intended").filter(|u| !u.is_empty()) {
+        intended
+    } else {
+        format!("/team/{}/dashboard", team.slug)
+    };
+
+    if request.wants_json() {
+        return Ok(Json(serde_json::json!({ "redirect": target })).into_response());
+    }
+
+    Ok(Redirect::to(target).into_response())
+}
+
+pub async fn passkey_confirm(
+    Authenticated(mut user): Authenticated<User>,
+    session: Session,
+    mut request: Request,
+) -> laravel::Result<Response> {
+    let limit = Limit::per_minute(6);
+    let rate_key = format!("passkey-confirm:{}|{}", user.id, request.ip());
+    rate_limit::check(&rate_key, limit).await??;
+
+    request.load_input().await?;
+    let input = request
+        .parse::<serde_json::Map<String, serde_json::Value>>()
+        .unwrap_or_default();
+    let (credential, _, _) = parse_passkey_assertion(&input)?;
+
+    let options = session
+        .pull::<String>(laravel_passkey::http::VERIFICATION_OPTIONS)
+        .filter(|serialized| !serialized.is_empty())
+        .and_then(|serialized| laravel_passkey::VerificationOptions::from_json(&serialized).ok());
+
+    let Some(options) = options else {
+        rate_limit::hit(&rate_key, limit).await?;
+        invalid!(credential => "Passkey verification session expired. Please try again.");
+    };
+
+    if let Err(err) = laravel_passkey::actions::verify_passkey(&credential, &options, Some(&user)).await {
+        rate_limit::hit(&rate_key, limit).await?;
+        return Err(err);
+    }
+
+    rate_limit::clear(&rate_key).await?;
+    session.put(PASSWORD_CONFIRMED_AT_KEY, laravel::now().timestamp().as_second());
+
+    let team = ensure_current_team(&mut user).await?;
+    let target = session
+        .pull::<String>("url.intended")
+        .filter(|u| !u.is_empty())
+        .unwrap_or_else(|| format!("/team/{}/dashboard", team.slug));
+
+    if request.wants_json() {
+        return Ok(Json(serde_json::json!({ "redirect": target })).into_response());
+    }
+
+    Ok(Redirect::to(target).into_response())
 }

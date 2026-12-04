@@ -13,9 +13,8 @@ use serde::Serialize;
 
 use crate::models::{Team, TeamInvitation, TeamRole, TeamUser, User};
 use crate::services::teams::{
-    TeamInvitationMail, ensure_current_team, generate_unique_team_slug, invitation_is_active,
-    is_reserved_team_name, list_user_teams, membership_role, pending_invitations_for_email,
-    personal_or_fallback_team,
+    TeamInvitationMail, ensure_current_team, generate_unique_team_slug, invitation_is_active, is_reserved_team_name,
+    list_user_teams, membership_role, pending_invitations_for_email, personal_or_fallback_team,
 };
 
 #[laravel::input]
@@ -270,10 +269,7 @@ pub async fn teams_edit(
 
     let role = membership_role(team.id, user.id).await?.or_abort(403)?;
 
-    let pivots = TeamUser::query()
-        .filter(TeamUser::team_id.eq(team.id))
-        .get()
-        .await?;
+    let pivots = TeamUser::query().filter(TeamUser::team_id.eq(team.id)).get().await?;
     let users_by_id: HashMap<i64, User> = User::query()
         .filter(User::deleted_at.is_null())
         .get()
@@ -452,7 +448,10 @@ pub async fn teams_invite(
     })
     .await?;
 
-    let accept_url = format!("{}/login?invitation={code}", laravel::config().app.url.trim_end_matches('/'));
+    let accept_url = format!(
+        "{}/login?invitation={code}",
+        laravel::config().app.url.trim_end_matches('/')
+    );
     mail::to(form.email.as_str())
         .queue(TeamInvitationMail {
             inviter_name: user.display_name(),
@@ -552,10 +551,7 @@ pub async fn teams_remove_member(
         return Err(laravel::abort(403));
     }
 
-    db::table("team_user")
-        .filter(col("id").eq(pivot.id))
-        .delete()
-        .await?;
+    db::table("team_user").filter(col("id").eq(pivot.id)).delete().await?;
 
     if let Some(mut removed_user) = User::query().filter(User::id.eq(member_user_id)).first().await?
         && removed_user.current_team_id == Some(team.id)
@@ -593,9 +589,7 @@ pub async fn teams_leave(
         .await?;
 
     if user.current_team_id == Some(team.id) {
-        let fallback_id = personal_or_fallback_team(user.id, Some(team.id))
-            .await?
-            .map(|t| t.id);
+        let fallback_id = personal_or_fallback_team(user.id, Some(team.id)).await?.map(|t| t.id);
         update!(user {
             current_team_id: fallback_id,
         })
@@ -625,10 +619,7 @@ pub async fn teams_destroy(
         invalid!(name => "The team name does not match.");
     }
 
-    let affected_users = User::query()
-        .filter(User::current_team_id.eq(team.id))
-        .get()
-        .await?;
+    let affected_users = User::query().filter(User::current_team_id.eq(team.id)).get().await?;
 
     for mut affected in affected_users {
         let fallback_id = personal_or_fallback_team(affected.id, Some(team.id))

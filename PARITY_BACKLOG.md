@@ -1,0 +1,29 @@
+# Parity Backlog (PHP Laravel 13 vs Laravel for Rust 0.1.4)
+
+This file tracks features present in the PHP application (`www.notakrista.com`, `master`) that are intentionally deferred in the Rust port (`new.notakrista.com`, `rust`), along with the active Rust replacements.
+
+## Deferred Operational Dashboards and API Docs
+
+| PHP Package / Route | Status | Current Rust Coverage | Revisit Trigger |
+| --- | --- | --- | --- |
+| `laravel/horizon` (`/horizon`) | Deferred | Background jobs run in the `notakrista-rust-queue` container (`CONTAINER_MODE=queue`, `laravel queue:work --sleep=3 --tries=3 --timeout=90`). Scheduled tasks run in `notakrista-rust-scheduler` (`CONTAINER_MODE=scheduler`, `laravel schedule:work`). The `view_horizon` permission is already seeded in `permissions`. | Add a queue metrics page under `/admin` or adopt a dedicated `laravel-rust` queue dashboard crate once published. |
+| `laravel/pulse` (`/pulse`) | Deferred | Health probes run on `GET /up`, structured JSON/text tracing runs via `tracing`, and `laravel-rust` supports the `opentelemetry` feature flag for OTLP metrics and traces. The `view_pulse` permission is already seeded in `permissions`. | Enable `laravel-rust = { features = ["opentelemetry"] }` and point `OTEL_EXPORTER_OTLP_ENDPOINT` at Grafana/Tempo/Prometheus when host-level APM dashboards are needed. |
+| `dedoc/scramble` (`/docs/api`) | Deferred | The public application exposes a single authenticated JSON endpoint (`GET /api/user`) plus Inertia web routes and `/.well-known/passkey-endpoints`. | Add OpenAPI generation (`utoipa` or a `laravel-rust` OpenAPI crate) if external JSON API endpoints are added beyond `/api/user`. |
+
+## Deferred Filament Convenience Extras
+
+1. **Generic CSV Import and Export Modals (`Filament\Actions\ImportAction` / `ExportAction`)**
+   - Domain-specific importers and sync pipelines are already ported: Alecaframe Warframe JSON/base64 import (`POST /admin/warframe/import`), WFCD catalog sync (`POST /admin/warframe/sync-catalog`), Scryfall MTG sync (`POST /admin/mtg-cards/sync`), and YGOProDeck sync (`POST /admin/yugioh-cards/sync`).
+   - Generic CSV table export/import on `/admin/transactions` and `/admin/items` can be added as streaming CSV endpoints if needed for spreadsheet workflows.
+
+2. **Filament Email OTP Second Factor (`EmailAuthentication`)**
+   - Both `/settings/security` and `/admin/profile` support RFC 6238 TOTP authenticator apps (`otpauth://` QR SVG + 8 single-use recovery codes), and `/settings/security` + `/login` + `/user/confirm-password` support WebAuthn passkeys (`laravel-passkey 0.1.1`).
+   - Email-delivered 6-digit login codes for `/admin/login` are omitted while TOTP and WebAuthn cover multi-factor and passwordless authentication.
+
+## Completed Parity Milestones
+
+- Public pages (`/`, `/foundry`, `/skills`, `/stats`, `/todoticket`, `/donations`, `/character`, `/inventory`) and bilingual EN/ES `language_lines` translations.
+- Starter-kit user area (`/login`, `/register`, `/forgot-password`, `/reset-password/{token}`, `/email/verify`, `/two-factor-challenge`, `/user/confirm-password`, `/team/{current_team}/dashboard`, `/invitations/{invitation}/accept`, `/settings/{profile,security,appearance,teams}`).
+- WebAuthn passkeys (`laravel-passkey 0.1.1`) on `/login`, `/user/confirm-password`, `/settings/security`, and `/.well-known/passkey-endpoints`.
+- Spatie RBAC (`spatie-laravel-permission 0.1.2`) with all 142 permissions (`14` models x `10` actions + `view_horizon` + `view_pulse`) migrated, seeded, and editable on `/admin/roles` and `/admin/users`.
+- Native `lettre` SMTP mail delivery, multipart image uploads with magic-byte MIME validation (`/storage/*`), split-screen illustrated error pages (`401`/`403`/`404`/`419`/`429`/`500`/`503`), and `/admin/{tenant}/*` `301` redirects.

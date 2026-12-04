@@ -6,6 +6,8 @@ use laravel::model::update;
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use laravel::validation::invalid;
+use laravel_passkey::Passkey;
+use serde::Serialize;
 
 use crate::http::handlers::auth::verify_argon2_hash;
 use crate::models::User;
@@ -172,10 +174,60 @@ pub async fn destroy_account(
     Ok(Redirect::to("/"))
 }
 
-pub async fn show_security(
-    Authenticated(mut user): Authenticated<User>,
-    session: Session,
-) -> laravel::Result<Page> {
+#[derive(Serialize)]
+struct SecurityPasskeyRow {
+    id: i64,
+    name: String,
+    authenticator: Option<String>,
+    created_at_diff: String,
+    last_used_at_diff: Option<String>,
+}
+
+fn format_relative_time(ts: &Timestamp) -> String {
+    let now_secs = laravel::now().timestamp().as_second();
+    let diff = (now_secs - ts.as_second()).max(0);
+
+    if diff < 60 {
+        "just now".to_string()
+    } else if diff < 3_600 {
+        let mins = diff / 60;
+        if mins == 1 {
+            "1 minute ago".to_string()
+        } else {
+            format!("{mins} minutes ago")
+        }
+    } else if diff < 86_400 {
+        let hours = diff / 3_600;
+        if hours == 1 {
+            "1 hour ago".to_string()
+        } else {
+            format!("{hours} hours ago")
+        }
+    } else if diff < 2_592_000 {
+        let days = diff / 86_400;
+        if days == 1 {
+            "1 day ago".to_string()
+        } else {
+            format!("{days} days ago")
+        }
+    } else if diff < 31_536_000 {
+        let months = diff / 2_592_000;
+        if months == 1 {
+            "1 month ago".to_string()
+        } else {
+            format!("{months} months ago")
+        }
+    } else {
+        let years = diff / 31_536_000;
+        if years == 1 {
+            "1 year ago".to_string()
+        } else {
+            format!("{years} years ago")
+        }
+    }
+}
+
+pub async fn show_security(Authenticated(mut user): Authenticated<User>, session: Session) -> laravel::Result<Page> {
     let setup_active = session.pull::<bool>(USER_2FA_SETUP_ACTIVE_KEY).unwrap_or(false);
 
     if !user.has_confirmed_two_factor() && !setup_active && user.two_factor_secret.is_some() {
@@ -215,6 +267,25 @@ pub async fn show_security(
         Vec::new()
     };
 
+    let passkeys: Vec<SecurityPasskeyRow> = Passkey::query()
+        .filter(Passkey::user_id.eq(user.id))
+        .order_by(Passkey::id.desc())
+        .get()
+        .await?
+        .into_iter()
+        .map(|pk| SecurityPasskeyRow {
+            id: pk.id,
+            name: pk.name.clone(),
+            authenticator: pk.authenticator().map(str::to_owned),
+            created_at_diff: pk
+                .created_at
+                .as_ref()
+                .map(format_relative_time)
+                .unwrap_or_else(|| "recently".to_string()),
+            last_used_at_diff: pk.last_used_at.as_ref().map(format_relative_time),
+        })
+        .collect();
+
     Ok(inertia::render(
         "settings/Security",
         props! {
@@ -227,6 +298,7 @@ pub async fn show_security(
                 "revealedRecoveryCodes": revealed_codes,
                 "recoveryCodes": existing_codes,
             }),
+            passkeys => passkeys,
         },
     ))
 }
