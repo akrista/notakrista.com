@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{{ status }} | Server Error</title>
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=nunito:300,400,700,900">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Nunito, sans-serif; -webkit-font-smoothing: antialiased; }
+        .wrap { min-height: 100vh; }
+        .left { width: 100%; background: #fff; display: flex; align-items: center; justify-content: center; }
+        .box { max-width: 30rem; margin: 2rem; }
+        .code { color: #22292f; font-size: 3rem; font-weight: 900; line-height: 1.15; }
+        .bar { width: 4rem; height: 0.25rem; background: #a779e9; margin: 0.75rem 0; }
+        .msg { color: #606f7b; font-size: 1.5rem; font-weight: 300; line-height: 1.5; margin: 0 0 2rem; }
+        .btn { display: inline-block; text-decoration: none; color: #3d4852; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.75rem 1.5rem; border: 2px solid #dae1e7; border-radius: 0.5rem; }
+        .btn:hover { border-color: #b8c2cc; }
+        .right { position: relative; width: 100%; padding-bottom: 100%; }
+        .art { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; background-image: url({% if status == 503 %}'/svg/503.svg'{% else %}'/svg/500.svg'{% endif %}); }
+        @media (min-width: 768px) {
+            .wrap { display: flex; }
+            .left, .right { width: 50%; min-height: 100vh; padding-bottom: 0; }
+            .code { font-size: 9rem; }
+            .bar { margin: 1.5rem 0; }
+            .msg { font-size: 1.875rem; }
+            .art { background-position: left; }
+        }
+        @media (min-width: 992px) {
+            .art { background-position: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="left">
+            <div class="box">
+                <div class="code">{{ status }}</div>
+                <div class="bar"></div>
+                <p class="msg">{% if status == 503 %}Service Unavailable{% else %}Whoops, something went wrong on our servers.{% endif %}</p>
+                <a class="btn" href="/">Go Home</a>
+            </div>
+        </div>
+        <div class="right">
+            <div class="art"></div>
+        </div>
+    </div>
+</body>
+</html>
