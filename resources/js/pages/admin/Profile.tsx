@@ -15,12 +15,22 @@ interface ProfileProps {
 }
 
 export default function Profile({ profile, twoFactor }: ProfileProps) {
-    const profileForm = useForm({
+    const profileForm = useForm<{
+        name: string;
+        username: string;
+        firstname: string;
+        lastname: string;
+        email: string;
+        avatar_file: File | null;
+        remove_avatar: boolean;
+    }>({
         name: profile.name,
         username: profile.username ?? '',
         firstname: profile.firstname ?? '',
         lastname: profile.lastname ?? '',
         email: profile.email,
+        avatar_file: null,
+        remove_avatar: false,
     });
 
     const passwordForm = useForm({
@@ -35,7 +45,13 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
 
     const submitProfile = (e: FormEvent) => {
         e.preventDefault();
-        profileForm.post('/admin/profile');
+        profileForm.post('/admin/profile', {
+            forceFormData: true,
+            onSuccess: () => {
+                profileForm.setData('avatar_file', null);
+                profileForm.setData('remove_avatar', false);
+            },
+        });
     };
 
     const submitPassword = (e: FormEvent) => {
@@ -68,6 +84,46 @@ export default function Profile({ profile, twoFactor }: ProfileProps) {
                     className="flex flex-col gap-4 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6"
                 >
                     <h2 className="text-title text-[var(--ink)]">Profile Details</h2>
+                    <div className="flex flex-wrap items-center gap-4 border-b border-[var(--border)] pb-4">
+                        {profile.avatar_url && !profileForm.data.remove_avatar ? (
+                            <img
+                                src={profile.avatar_url}
+                                alt={profile.name}
+                                className="h-14 w-14 rounded-full border border-[var(--border)] object-cover"
+                            />
+                        ) : (
+                            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-raised)] font-mono text-sm font-semibold text-[var(--primary)]">
+                                {profile.initials ?? profile.name.slice(0, 2).toUpperCase()}
+                            </div>
+                        )}
+                        <div className="flex flex-col gap-1.5 font-mono text-xs text-[var(--muted)]">
+                            <span>Avatar Image (PNG, JPEG, WebP, GIF, AVIF · max 5 MB)</span>
+                            <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                onChange={(e) => {
+                                    profileForm.setData('avatar_file', e.target.files?.[0] ?? null);
+                                    if (e.target.files?.[0]) {
+                                        profileForm.setData('remove_avatar', false);
+                                    }
+                                }}
+                                className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-2.5 py-1.5 text-xs text-[var(--ink)]"
+                            />
+                            {profileForm.errors.avatar_file && (
+                                <span className="text-[var(--red)]">{profileForm.errors.avatar_file}</span>
+                            )}
+                            {profile.avatar_url && (
+                                <label className="inline-flex items-center gap-2 text-[var(--red)]">
+                                    <input
+                                        type="checkbox"
+                                        checked={profileForm.data.remove_avatar}
+                                        onChange={(e) => profileForm.setData('remove_avatar', e.target.checked)}
+                                    />
+                                    Remove current avatar
+                                </label>
+                            )}
+                        </div>
+                    </div>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <label className="flex flex-col gap-1 font-mono text-xs text-[var(--muted)]">
                             Display Name

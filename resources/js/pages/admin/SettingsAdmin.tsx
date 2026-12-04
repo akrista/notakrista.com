@@ -66,7 +66,16 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
         is_default: false,
     });
 
-    const userForm = useForm({
+    const userForm = useForm<{
+        name: string;
+        username: string;
+        firstname: string;
+        lastname: string;
+        email: string;
+        password: string;
+        is_admin: boolean;
+        avatar_file: File | null;
+    }>({
         name: '',
         username: '',
         firstname: '',
@@ -74,6 +83,7 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
         email: '',
         password: '',
         is_admin: true,
+        avatar_file: null,
     });
 
     const roleForm = useForm({
@@ -352,6 +362,20 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
+                                    <label className="flex flex-col gap-1">
+                                        Avatar (optional)
+                                        <input
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                            onChange={(e) =>
+                                                userForm.setData('avatar_file', e.target.files?.[0] ?? null)
+                                            }
+                                            className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
+                                        />
+                                        {userForm.errors.avatar_file && (
+                                            <span className="text-[var(--red)]">{userForm.errors.avatar_file}</span>
+                                        )}
+                                    </label>
                                     <label className="flex items-center gap-2">
                                         <input
                                             type="checkbox"
@@ -484,6 +508,7 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                     onSubmit={(e) => {
                                         e.preventDefault();
                                         userForm.post('/admin/users', {
+                                            forceFormData: true,
                                             onSuccess: () => setModalOpen(false),
                                         });
                                     }}
@@ -527,6 +552,20 @@ export default function SettingsAdmin({ section, lines, locales, users, roles }:
                                             onChange={(e) => userForm.setData('password', e.target.value)}
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
+                                    </label>
+                                    <label className="flex flex-col gap-1">
+                                        Avatar (optional)
+                                        <input
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                            onChange={(e) =>
+                                                userForm.setData('avatar_file', e.target.files?.[0] ?? null)
+                                            }
+                                            className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
+                                        />
+                                        {userForm.errors.avatar_file && (
+                                            <span className="text-[var(--red)]">{userForm.errors.avatar_file}</span>
+                                        )}
                                     </label>
                                     <label className="flex items-center gap-2">
                                         <input

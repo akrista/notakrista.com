@@ -1,5 +1,6 @@
 use laravel::auth::{Auth, Authenticated, EmailVerification, MustVerifyEmail, RememberToken};
 use laravel::hash::{self, Password};
+use laravel::http::UploadedFile;
 use laravel::inertia::{self, Inertia, Page, props};
 use laravel::model::update;
 use laravel::prelude::*;
@@ -8,6 +9,7 @@ use laravel::validation::invalid;
 
 use crate::http::handlers::auth::verify_argon2_hash;
 use crate::models::User;
+use crate::services::media_uploads::store_uploaded_image;
 use crate::services::totp::{
     build_otpauth_uri, build_qr_svg, generate_recovery_codes, generate_totp_secret, verify_totp_code,
 };
@@ -28,6 +30,9 @@ pub struct UserProfileForm {
     #[transform(lowercase)]
     #[validate(required, email, max_length(255))]
     pub email: String,
+    pub avatar_file: Option<UploadedFile>,
+    #[serde(default)]
+    pub remove_avatar: bool,
 }
 
 #[laravel::input]
@@ -99,6 +104,14 @@ pub async fn update_profile(
     let full_name = format!("{first} {last}").trim().to_string();
     let email_changed = !user.email.eq_ignore_ascii_case(&form.email);
 
+    let next_avatar = if let Some(ref file) = form.avatar_file {
+        Some(store_uploaded_image(file, "avatars", "avatar_file").await?)
+    } else if form.remove_avatar {
+        None
+    } else {
+        user.avatar_url.clone()
+    };
+
     if email_changed {
         update!(user {
             name: full_name,
@@ -106,6 +119,7 @@ pub async fn update_profile(
             firstname: Some(first),
             lastname: Some(last),
             email: form.email,
+            avatar_url: next_avatar,
             email_verified_at: None::<Timestamp>,
         })
         .await?;
@@ -118,6 +132,7 @@ pub async fn update_profile(
             firstname: Some(first),
             lastname: Some(last),
             email: form.email,
+            avatar_url: next_avatar,
         })
         .await?;
     }

@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::numeric::Decimal;
@@ -14,6 +15,7 @@ use crate::models::{
     Account, AccountType, BillCadence, Schedule, Transaction, TransactionCategory, TransactionDirection,
 };
 use crate::services::budget::decimal_to_f64;
+use crate::services::media_uploads::{resolve_public_media_url, store_uploaded_image};
 
 #[derive(Serialize)]
 struct AdminAccountRow {
@@ -104,6 +106,9 @@ pub struct AccountForm {
     pub donation_id_cedula: Option<String>,
     pub donation_instructions: Option<String>,
     pub donation_qr_image: Option<String>,
+    pub donation_qr_file: Option<UploadedFile>,
+    #[serde(default)]
+    pub remove_qr_image: bool,
 }
 
 #[laravel::input]
@@ -207,7 +212,7 @@ pub async fn accounts_index() -> laravel::Result<Page> {
             donation_swift: acc.donation_swift.clone(),
             donation_id_cedula: acc.donation_id_cedula.clone(),
             donation_instructions: acc.donation_instructions.clone(),
-            donation_qr_image: acc.donation_qr_image.clone(),
+            donation_qr_image: resolve_public_media_url(acc.donation_qr_image.as_deref()),
             notes: acc.notes.clone(),
             is_active: acc.is_active,
             has_donation_info: acc.has_donation_details(),
@@ -231,6 +236,11 @@ pub async fn accounts_index() -> laravel::Result<Page> {
 
 pub async fn accounts_store(Valid(form): Valid<AccountForm>) -> laravel::Result<Redirect> {
     let opening = parse_decimal_or_zero(form.opening_balance.as_deref())?;
+    let qr_image = if let Some(ref file) = form.donation_qr_file {
+        Some(store_uploaded_image(file, "donations", "donation_qr_file").await?)
+    } else {
+        resolve_public_media_url(form.donation_qr_image.as_deref())
+    };
     create!(Account {
         id: laravel::str::uuid7().to_string(),
         name: form.name,
@@ -246,7 +256,7 @@ pub async fn accounts_store(Valid(form): Valid<AccountForm>) -> laravel::Result<
         donation_swift: form.donation_swift,
         donation_id_cedula: form.donation_id_cedula,
         donation_instructions: form.donation_instructions,
-        donation_qr_image: form.donation_qr_image,
+        donation_qr_image: qr_image,
         notes: form.notes,
         is_active: form.is_active,
         position: form.position,
@@ -264,6 +274,13 @@ pub async fn accounts_update(Params(id): Params<String>, Valid(form): Valid<Acco
         .or_abort(404)?;
 
     let opening = parse_decimal_or_zero(form.opening_balance.as_deref())?;
+    let qr_image = if let Some(ref file) = form.donation_qr_file {
+        Some(store_uploaded_image(file, "donations", "donation_qr_file").await?)
+    } else if form.remove_qr_image {
+        None
+    } else {
+        resolve_public_media_url(form.donation_qr_image.as_deref()).or_else(|| acc.donation_qr_image.clone())
+    };
     update!(acc {
         name: form.name,
         account_type: form.account_type,
@@ -278,7 +295,7 @@ pub async fn accounts_update(Params(id): Params<String>, Valid(form): Valid<Acco
         donation_swift: form.donation_swift,
         donation_id_cedula: form.donation_id_cedula,
         donation_instructions: form.donation_instructions,
-        donation_qr_image: form.donation_qr_image,
+        donation_qr_image: qr_image,
         notes: form.notes,
         is_active: form.is_active,
         position: form.position,

@@ -105,7 +105,7 @@ impl User {
             firstname: self.firstname.clone(),
             lastname: self.lastname.clone(),
             email: self.email.clone(),
-            avatar_url: self.avatar_url.clone(),
+            avatar_url: crate::services::media_uploads::resolve_public_media_url(self.avatar_url.as_deref()),
             is_admin: self.is_admin,
             email_verified: self.email_verified_at.is_some(),
             has_two_factor: self.has_confirmed_two_factor(),

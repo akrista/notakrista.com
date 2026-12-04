@@ -113,12 +113,32 @@ export default function InventoryAdmin({
     const [modalOpen, setModalOpen] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
 
-    const itemForm = useForm({
+    const itemForm = useForm<{
+        slug: string;
+        category_id: string;
+        rarity: string;
+        icon: string;
+        image_url: string;
+        image_file: File | null;
+        remove_image: boolean;
+        name_en: string;
+        name_es: string;
+        type_en: string;
+        type_es: string;
+        desc_en: string;
+        desc_es: string;
+        stats_text: string;
+        loadout: string;
+        equipment_slot: string;
+        position: number;
+    }>({
         slug: '',
         category_id: categories[0]?.id ?? '',
         rarity: 'common',
         icon: '⚔️',
         image_url: '',
+        image_file: null,
+        remove_image: false,
         name_en: '',
         name_es: '',
         type_en: '',
@@ -305,6 +325,8 @@ export default function InventoryAdmin({
                                                         rarity: item.rarity,
                                                         icon: item.icon ?? '',
                                                         image_url: item.image_url ?? '',
+                                                        image_file: null,
+                                                        remove_image: false,
                                                         name_en: item.name_en,
                                                         name_es: item.name_es,
                                                         type_en: item.type_en,
@@ -715,6 +737,7 @@ export default function InventoryAdmin({
                                         e.preventDefault();
                                         const url = editingId ? `/admin/items/${editingId}` : '/admin/items';
                                         itemForm.post(url, {
+                                            forceFormData: true,
                                             onSuccess: () => setModalOpen(false),
                                         });
                                     }}
@@ -815,6 +838,44 @@ export default function InventoryAdmin({
                                             <option value="acc_2">Ring 2</option>
                                         </select>
                                     </label>
+                                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                                        <span>Item Image Upload (or URL)</span>
+                                        {itemForm.data.image_url && !itemForm.data.remove_image && (
+                                            <img
+                                                src={itemForm.data.image_url}
+                                                alt="Item preview"
+                                                className="h-16 w-16 rounded border border-[var(--border)] object-contain"
+                                            />
+                                        )}
+                                        <input
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                            onChange={(e) =>
+                                                itemForm.setData('image_file', e.target.files?.[0] ?? null)
+                                            }
+                                            className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
+                                        />
+                                        {itemForm.errors.image_file && (
+                                            <span className="text-[var(--red)]">{itemForm.errors.image_file}</span>
+                                        )}
+                                        <input
+                                            type="text"
+                                            placeholder="/storage/items/... or https://..."
+                                            value={itemForm.data.image_url}
+                                            onChange={(e) => itemForm.setData('image_url', e.target.value)}
+                                            className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
+                                        />
+                                        {editingId && itemForm.data.image_url && (
+                                            <label className="inline-flex items-center gap-2 text-[var(--red)]">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={itemForm.data.remove_image}
+                                                    onChange={(e) => itemForm.setData('remove_image', e.target.checked)}
+                                                />
+                                                Remove current image
+                                            </label>
+                                        )}
+                                    </div>
                                     <label className="flex flex-col gap-1 sm:col-span-2">
                                         Stats (one per line)
                                         <textarea

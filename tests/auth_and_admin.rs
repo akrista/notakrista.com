@@ -258,5 +258,16 @@ async fn backoffice_pages_crud_and_schedule_actions_work_end_to_end(app: Applica
     let after_tx = Transaction::query().count().await?;
     assert_eq!(after_tx, before_tx + 1);
 
+    // Verify media URL normalization helper for both Filament relative paths and absolute /storage paths
+    use app::services::media_uploads::resolve_public_media_url;
+    assert_eq!(
+        resolve_public_media_url(Some("avatars/sample.png")).as_deref(),
+        Some("/storage/avatars/sample.png")
+    );
+    assert_eq!(
+        resolve_public_media_url(Some("/images/qr/binance.png")).as_deref(),
+        Some("/images/qr/binance.png")
+    );
+
     Ok(())
 }

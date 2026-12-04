@@ -1,5 +1,6 @@
 use laravel::auth::{Auth, Authenticated};
 use laravel::hash::Password;
+use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::model::update;
 use laravel::prelude::*;
@@ -7,6 +8,7 @@ use laravel::time::Timestamp;
 use laravel::validation::invalid;
 
 use crate::models::User;
+use crate::services::media_uploads::store_uploaded_image;
 use crate::services::totp::{build_otpauth_uri, generate_recovery_codes, generate_totp_secret, verify_totp_code};
 
 #[laravel::input]
@@ -23,6 +25,9 @@ pub struct UpdateProfileForm {
     #[transform(lowercase)]
     #[validate(required, email, max_length(255))]
     pub email: String,
+    pub avatar_file: Option<UploadedFile>,
+    #[serde(default)]
+    pub remove_avatar: bool,
 }
 
 #[laravel::input]
@@ -104,12 +109,21 @@ pub async fn update_profile(
         }
     }
 
+    let next_avatar = if let Some(ref file) = form.avatar_file {
+        Some(store_uploaded_image(file, "avatars", "avatar_file").await?)
+    } else if form.remove_avatar {
+        None
+    } else {
+        user.avatar_url.clone()
+    };
+
     update!(user {
         name: form.name,
         username: normalized_username,
         firstname: form.firstname,
         lastname: form.lastname,
         email: form.email,
+        avatar_url: next_avatar,
     })
     .await?;
 

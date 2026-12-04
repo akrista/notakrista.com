@@ -1,6 +1,7 @@
 pub mod alecaframe_import;
 pub mod alecaframe_parser;
 pub mod budget;
+pub mod media_uploads;
 pub mod scryfall;
 pub mod smtp_transport;
 pub mod teams;

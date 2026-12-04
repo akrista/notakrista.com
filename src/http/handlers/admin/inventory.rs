@@ -17,6 +17,7 @@ use crate::models::{
     WarframeAccount, YugiohCard,
 };
 use crate::services::alecaframe_import::import_alecaframe_payload;
+use crate::services::media_uploads::{resolve_public_media_url, store_uploaded_image};
 use crate::services::scryfall::sync_mtg_cards;
 use crate::services::wfcd_catalog_sync::sync_wfcd_catalog;
 use crate::services::ygoprodeck::sync_yugioh_cards;
@@ -63,6 +64,9 @@ pub struct ItemForm {
     #[validate(max_length(16))]
     pub icon: Option<String>,
     pub image_url: Option<String>,
+    pub image_file: Option<UploadedFile>,
+    #[serde(default)]
+    pub remove_image: bool,
     #[validate(required, max_length(255))]
     pub name_en: String,
     #[validate(required, max_length(255))]
@@ -292,13 +296,19 @@ pub async fn items_store(Valid(form): Valid<ItemForm>) -> laravel::Result<Redire
         None
     };
 
+    let resolved_image = if let Some(ref file) = form.image_file {
+        Some(store_uploaded_image(file, "items", "image_file").await?)
+    } else {
+        resolve_public_media_url(form.image_url.as_deref())
+    };
+
     create!(Item {
         id: laravel::str::uuid7().to_string(),
         slug: slug.clone(),
         category_id: form.category_id.filter(|s| !s.is_empty()),
         rarity: form.rarity,
         icon: form.icon,
-        image_url: form.image_url,
+        image_url: resolved_image,
         stats: Some(Json(stats)),
         loadout: form.loadout,
         equipment_slot: slot,
@@ -356,12 +366,20 @@ pub async fn items_update(Params(id): Params<String>, Valid(form): Valid<ItemFor
         None
     };
 
+    let resolved_image = if let Some(ref file) = form.image_file {
+        Some(store_uploaded_image(file, "items", "image_file").await?)
+    } else if form.remove_image {
+        None
+    } else {
+        resolve_public_media_url(form.image_url.as_deref()).or_else(|| item.image_url.clone())
+    };
+
     update!(item {
         slug: slug.clone(),
         category_id: form.category_id.filter(|s| !s.is_empty()),
         rarity: form.rarity,
         icon: form.icon,
-        image_url: form.image_url,
+        image_url: resolved_image,
         stats: Some(Json(stats)),
         loadout: form.loadout,
         equipment_slot: slot,

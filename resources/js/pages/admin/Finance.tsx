@@ -97,7 +97,27 @@ export default function Finance({
 
     const todayStr = new Date().toISOString().slice(0, 10);
 
-    const accountForm = useForm({
+    const accountForm = useForm<{
+        name: string;
+        type: AccountRow['type'];
+        currency: string;
+        opening_balance: string;
+        icon: string;
+        color_token: string;
+        position: number;
+        is_active: boolean;
+        notes: string;
+        donation_url: string;
+        donation_address: string;
+        donation_account_number: string;
+        donation_aba: string;
+        donation_swift: string;
+        donation_id_cedula: string;
+        donation_instructions: string;
+        donation_qr_image: string;
+        donation_qr_file: File | null;
+        remove_qr_image: boolean;
+    }>({
         name: '',
         type: 'bank' as AccountRow['type'],
         currency: 'USD',
@@ -115,6 +135,8 @@ export default function Finance({
         donation_id_cedula: '',
         donation_instructions: '',
         donation_qr_image: '',
+        donation_qr_file: null,
+        remove_qr_image: false,
     });
 
     const txForm = useForm({
@@ -165,7 +187,10 @@ export default function Finance({
     const submitAccount = (e: FormEvent) => {
         e.preventDefault();
         const url = editingId ? `/admin/accounts/${editingId}` : '/admin/accounts';
-        accountForm.post(url, { onSuccess: () => setModalOpen(false) });
+        accountForm.post(url, {
+            forceFormData: true,
+            onSuccess: () => setModalOpen(false),
+        });
     };
 
     const submitTx = (e: FormEvent) => {
@@ -267,6 +292,8 @@ export default function Finance({
                                                         donation_id_cedula: acc.donation_id_cedula ?? '',
                                                         donation_instructions: acc.donation_instructions ?? '',
                                                         donation_qr_image: acc.donation_qr_image ?? '',
+                                                        donation_qr_file: null,
+                                                        remove_qr_image: false,
                                                     });
                                                     setModalOpen(true);
                                                 }}
@@ -649,6 +676,48 @@ export default function Finance({
                                             className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
                                         />
                                     </label>
+                                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                                        <span>Donation QR Image (upload file or enter path)</span>
+                                        {accountForm.data.donation_qr_image && !accountForm.data.remove_qr_image && (
+                                            <img
+                                                src={accountForm.data.donation_qr_image}
+                                                alt="QR preview"
+                                                className="h-20 w-20 rounded border border-[var(--border)] bg-white p-1 object-contain"
+                                            />
+                                        )}
+                                        <input
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                            onChange={(e) =>
+                                                accountForm.setData('donation_qr_file', e.target.files?.[0] ?? null)
+                                            }
+                                            className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
+                                        />
+                                        {accountForm.errors.donation_qr_file && (
+                                            <span className="text-[var(--red)]">
+                                                {accountForm.errors.donation_qr_file}
+                                            </span>
+                                        )}
+                                        <input
+                                            type="text"
+                                            placeholder="/images/qr/binance.png or /storage/donations/..."
+                                            value={accountForm.data.donation_qr_image}
+                                            onChange={(e) => accountForm.setData('donation_qr_image', e.target.value)}
+                                            className="rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-1.5 text-[var(--ink)]"
+                                        />
+                                        {editingId && accountForm.data.donation_qr_image && (
+                                            <label className="inline-flex items-center gap-2 text-[var(--red)]">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={accountForm.data.remove_qr_image}
+                                                    onChange={(e) =>
+                                                        accountForm.setData('remove_qr_image', e.target.checked)
+                                                    }
+                                                />
+                                                Remove current QR image
+                                            </label>
+                                        )}
+                                    </div>
                                     <label className="flex flex-col gap-1 sm:col-span-2">
                                         Donation Instructions
                                         <textarea

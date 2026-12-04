@@ -124,7 +124,7 @@ pub async fn load_item_dtos(only_equipped: bool) -> laravel::Result<Vec<(Item, I
             loadout: item.loadout.map(|l| l.as_str().to_string()),
             equipment_slot: item.equipment_slot.map(|s| s.as_str().to_string()),
             icon: item.icon.clone(),
-            image_url: item.image_url.clone(),
+            image_url: crate::services::media_uploads::resolve_public_media_url(item.image_url.as_deref()),
             stats: item.stat_list(),
             position: item.position,
         };

@@ -22,11 +22,20 @@ export default function Profile({ profile, mustVerifyEmail, canDeleteAccount }: 
     const { props } = usePage<{ status?: string | null }>();
     const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
-    const form = useForm({
+    const form = useForm<{
+        username: string;
+        firstname: string;
+        lastname: string;
+        email: string;
+        avatar_file: File | null;
+        remove_avatar: boolean;
+    }>({
         username: profile.username ?? '',
         firstname: profile.firstname ?? '',
         lastname: profile.lastname ?? '',
         email: profile.email,
+        avatar_file: null,
+        remove_avatar: false,
     });
 
     const deleteForm = useForm({
@@ -35,7 +44,13 @@ export default function Profile({ profile, mustVerifyEmail, canDeleteAccount }: 
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.post('/settings/profile');
+        form.post('/settings/profile', {
+            forceFormData: true,
+            onSuccess: () => {
+                form.setData('avatar_file', null);
+                form.setData('remove_avatar', false);
+            },
+        });
     };
 
     const submitDelete = (e: FormEvent) => {
@@ -49,6 +64,50 @@ export default function Profile({ profile, mustVerifyEmail, canDeleteAccount }: 
 
             <SettingsLayout heading="Profile" subheading="Update your profile details and email address">
                 <form onSubmit={submit} className="my-6 w-full space-y-6">
+                    <div className="flex items-center gap-4">
+                        {profile.avatar_url && !form.data.remove_avatar ? (
+                            <img
+                                src={profile.avatar_url}
+                                alt={profile.name}
+                                className="size-14 shrink-0 rounded-full border border-[var(--border)] object-cover"
+                            />
+                        ) : (
+                            <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-black/[7%] text-base font-medium text-[var(--ink)] dark:bg-white/10">
+                                {profile.initials}
+                            </div>
+                        )}
+                        <div className="grid gap-1.5">
+                            <label htmlFor="avatar_file" className="text-sm font-medium text-[var(--ink)]">
+                                Avatar
+                            </label>
+                            <input
+                                id="avatar_file"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                                onChange={(e) => {
+                                    form.setData('avatar_file', e.target.files?.[0] ?? null);
+                                    if (e.target.files?.[0]) {
+                                        form.setData('remove_avatar', false);
+                                    }
+                                }}
+                                className="text-xs text-[var(--muted)] file:me-3 file:rounded-lg file:border file:border-[var(--border)] file:bg-black/[4%] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[var(--ink)] dark:file:bg-white/10"
+                            />
+                            {form.errors.avatar_file && (
+                                <p className="text-sm text-[var(--red)]">{form.errors.avatar_file}</p>
+                            )}
+                            {profile.avatar_url && (
+                                <label className="inline-flex items-center gap-2 text-xs text-[var(--red)]">
+                                    <input
+                                        type="checkbox"
+                                        checked={form.data.remove_avatar}
+                                        onChange={(e) => form.setData('remove_avatar', e.target.checked)}
+                                    />
+                                    Remove current avatar
+                                </label>
+                            )}
+                        </div>
+                    </div>
+
                     <div className="grid gap-2">
                         <label htmlFor="username" className="text-sm font-medium text-[var(--ink)]">
                             Username

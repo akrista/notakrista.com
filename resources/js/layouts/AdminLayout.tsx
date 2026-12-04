@@ -6,10 +6,12 @@ import { type ThemeMode } from './GuestLayout';
 export interface SharedUser {
     id: number;
     name: string;
+    initials?: string;
     username: string | null;
     firstname: string | null;
     lastname: string | null;
     email: string;
+    avatar_url?: string | null;
     is_admin: boolean;
     has_two_factor: boolean;
 }
@@ -166,9 +168,22 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 <div className="mt-6 flex flex-col gap-3 border-t border-[var(--border)] pt-4">
                     {user && (
                         <div className="flex items-center justify-between gap-2">
-                            <div className="flex min-w-0 flex-col">
-                                <span className="truncate text-xs font-semibold text-[var(--ink)]">{user.name}</span>
-                                <span className="truncate font-mono text-[10px] text-[var(--muted)]">{user.email}</span>
+                            <div className="flex min-w-0 items-center gap-2.5">
+                                {user.avatar_url && (
+                                    <img
+                                        src={user.avatar_url}
+                                        alt={user.name}
+                                        className="h-7 w-7 shrink-0 rounded-full border border-[var(--border)] object-cover"
+                                    />
+                                )}
+                                <div className="flex min-w-0 flex-col">
+                                    <span className="truncate text-xs font-semibold text-[var(--ink)]">
+                                        {user.name}
+                                    </span>
+                                    <span className="truncate font-mono text-[10px] text-[var(--muted)]">
+                                        {user.email}
+                                    </span>
+                                </div>
                             </div>
                             {user.has_two_factor && (
                                 <span className="rounded border border-[var(--accent)] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[var(--accent)]">

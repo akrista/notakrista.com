@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use laravel::auth::Authenticated;
 use laravel::db::{self, Json, col};
 use laravel::hash::Password;
+use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
@@ -10,6 +11,7 @@ use laravel::validation::invalid;
 use serde::Serialize;
 
 use crate::models::{LanguageLine, Locale, Role, SharedAuthUser, User};
+use crate::services::media_uploads::store_uploaded_image;
 
 #[derive(Serialize)]
 struct AdminLanguageLineRow {
@@ -84,6 +86,9 @@ pub struct AdminUserForm {
     pub password: Option<Password>,
     #[serde(default)]
     pub is_admin: bool,
+    pub avatar_file: Option<UploadedFile>,
+    #[serde(default)]
+    pub remove_avatar: bool,
 }
 
 #[laravel::input]
@@ -391,12 +396,19 @@ pub async fn users_store(Valid(form): Valid<AdminUserForm>) -> laravel::Result<R
         .map(|u| u.trim().to_lowercase())
         .filter(|u| !u.is_empty());
 
+    let avatar_url = if let Some(ref file) = form.avatar_file {
+        Some(store_uploaded_image(file, "avatars", "avatar_file").await?)
+    } else {
+        None
+    };
+
     create!(User {
         name: form.name,
         username: uname,
         firstname: form.firstname,
         lastname: form.lastname,
         email: form.email,
+        avatar_url: avatar_url,
         email_verified_at: Some(laravel::now().timestamp()),
         password: &password,
         is_admin: form.is_admin,
@@ -419,6 +431,14 @@ pub async fn users_update(Params(id): Params<i64>, Valid(form): Valid<AdminUserF
         .map(|u| u.trim().to_lowercase())
         .filter(|u| !u.is_empty());
 
+    let next_avatar = if let Some(ref file) = form.avatar_file {
+        Some(store_uploaded_image(file, "avatars", "avatar_file").await?)
+    } else if form.remove_avatar {
+        None
+    } else {
+        target.avatar_url.clone()
+    };
+
     if let Some(password) = form.password {
         update!(target {
             name: form.name,
@@ -426,6 +446,7 @@ pub async fn users_update(Params(id): Params<i64>, Valid(form): Valid<AdminUserF
             firstname: form.firstname,
             lastname: form.lastname,
             email: form.email,
+            avatar_url: next_avatar,
             password: &password,
             is_admin: form.is_admin,
         })
@@ -437,6 +458,7 @@ pub async fn users_update(Params(id): Params<i64>, Valid(form): Valid<AdminUserF
             firstname: form.firstname,
             lastname: form.lastname,
             email: form.email,
+            avatar_url: next_avatar,
             is_admin: form.is_admin,
         })
         .await?;
