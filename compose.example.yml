@@ -1,4 +1,4 @@
-name: ${STACK_NAME:-notakrista-rust}
+name: ${STACK_NAME:-notakrista}
 
 x-logging: &default-logging
     driver: 'json-file'
@@ -15,7 +15,7 @@ x-healthcheck: &default-healthcheck
 x-base: &base
     env_file:
         - .env
-    image: 'akrista/notakrista-rust:latest'
+    image: 'akrista/notakrista:latest'
     user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
     ulimits:
         nofile:
@@ -26,7 +26,7 @@ x-base: &base
     environment: &base-env
         APP_ENV: production
         APP_DEBUG: 'false'
-        APP_URL: ${APP_URL:-https://new.notakrista.com}
+        APP_URL: ${APP_URL:-https://www.notakrista.com}
         SERVER_HOST: 0.0.0.0
         SERVER_PORT: '8000'
         DB_HOST: postgis
@@ -55,7 +55,7 @@ services:
             args:
                 USER_ID: ${HOST_UID:-1000}
                 GROUP_ID: ${HOST_GID:-1000}
-        container_name: notakrista-rust-app
+        container_name: ${STACK_NAME:-notakrista}-app
         networks:
             - proxy
             - database
@@ -67,7 +67,7 @@ services:
 
     scheduler:
         <<: *base
-        container_name: notakrista-rust-scheduler
+        container_name: ${STACK_NAME:-notakrista}-scheduler
         depends_on:
             app:
                 condition: service_healthy
@@ -84,7 +84,7 @@ services:
 
     queue:
         <<: *base
-        container_name: notakrista-rust-queue
+        container_name: ${STACK_NAME:-notakrista}-queue
         depends_on:
             app:
                 condition: service_healthy

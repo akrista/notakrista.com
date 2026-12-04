@@ -29,8 +29,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 FROM debian:bookworm-slim AS runtime
 
 LABEL maintainer="Jorge Thomas <info@notakrista.com>"
-LABEL org.opencontainers.image.title="notakrista-rust"
-LABEL org.opencontainers.image.description="Laravel for Rust single-binary container for new.notakrista.com."
+LABEL org.opencontainers.image.title="notakrista"
+LABEL org.opencontainers.image.description="Laravel for Rust single-binary container for www.notakrista.com."
 LABEL org.opencontainers.image.licenses="MIT"
 
 ARG USER_ID=1000

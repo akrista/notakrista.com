@@ -22,9 +22,18 @@ pub fn configure() -> ApplicationBuilder {
         .with_config(|config, _env| {
             config.mail.add_mailer("smtp", MailerConfig::custom("smtp"));
 
+            let is_prod_domain = config.app.url.contains("notakrista.com");
             let passkeys = config.section_mut::<PasskeysConfig>();
             passkeys.redirect = "/dashboard".to_owned();
             passkeys.password_confirm_url = "/user/confirm-password".to_owned();
+            if is_prod_domain {
+                passkeys.relying_party_id = Some("notakrista.com".to_owned());
+                passkeys.allowed_origins = vec![
+                    "https://www.notakrista.com".to_owned(),
+                    "https://notakrista.com".to_owned(),
+                    "https://new.notakrista.com".to_owned(),
+                ];
+            }
         })
         .with_services(|app| {
             app.mail().extend("smtp", async |app, _definition| {
@@ -48,11 +57,13 @@ pub fn configure() -> ApplicationBuilder {
             middleware
                 .trust_proxies(["10.0.0.0/8", "172.16.0.0/12", "127.0.0.1/32"])
                 .trust_hosts([
+                    "www.notakrista.com",
                     "new.notakrista.com",
                     "notakrista.com",
                     "*.notakrista.com",
                     "localhost",
                     "127.0.0.1",
+                    "notakrista-app",
                     "notakrista-rust-app",
                 ])
                 .web(|web| {
