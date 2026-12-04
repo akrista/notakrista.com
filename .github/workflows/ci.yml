@@ -35,7 +35,7 @@ jobs:
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
             DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - uses: dtolnay/rust-toolchain@stable
               with:
@@ -58,7 +58,7 @@ jobs:
         name: Frontend
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - uses: oven-sh/setup-bun@v2
 
