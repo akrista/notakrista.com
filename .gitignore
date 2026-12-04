@@ -63,5 +63,7 @@ compose.yml
 
 /target
 /.vite
+/bootstrap/cache
 /bootstrap/ssr
+/storage/framework
 /.cargo/config.local.toml
