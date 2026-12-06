@@ -2,77 +2,192 @@ import { Head } from '@inertiajs/react';
 
 import { useBenchPreferences } from '../layouts/GuestLayout';
 
-const BUSINESS_METRICS = [
-    { label: 'Years of Laravel Experience', labelEs: 'Años de Experiencia en Laravel', value: '5+ years / años' },
-    { label: 'Shipped Client Projects', labelEs: 'Proyectos Entregados a Clientes', value: '20+' },
-    { label: 'Merged Pull Requests', labelEs: 'Pull Requests Fusionados', value: '150+' },
-    { label: 'Test Coverage Minimum', labelEs: 'Cobertura Mínima de Pruebas', value: '100% target' },
-    { label: 'Filament Panels Built', labelEs: 'Paneles de Filament Creados', value: '12+' },
-    { label: 'System Reliability Target', labelEs: 'Objetivo de Confiabilidad de Sistemas', value: '99.99% Uptime' },
+interface LiveStats {
+    wakatimeTotalHours: string;
+    wakatimeTopLanguage: string;
+    wakatimeDailyAverage: string;
+    githubPublicRepos: number;
+    githubFollowers: number;
+    steamLevel: number;
+    syncedAt: string | null;
+}
+
+interface StatsProps {
+    liveStats?: LiveStats;
+}
+
+const DEFAULT_LIVE_STATS: LiveStats = {
+    wakatimeTotalHours: '4,591 hrs 38 mins',
+    wakatimeTopLanguage: 'SQL (1,188 hrs)',
+    wakatimeDailyAverage: '2 hrs 54 mins',
+    githubPublicRepos: 152,
+    githubFollowers: 108,
+    steamLevel: 50,
+    syncedAt: null,
+};
+
+const EDUCATION = [
+    {
+        studyEn: 'Philosophy Studies',
+        studyEs: 'Estudios en Filosofía',
+        institution: 'Universidad Central de Venezuela (UCV)',
+        period: '2017',
+    },
+    {
+        studyEn: 'Law Studies',
+        studyEs: 'Estudios en Derecho',
+        institution: 'Universidad Santa María (USM)',
+        period: '2011 - 2014',
+    },
 ] as const;
 
-const PERSONAL_METRICS = [
-    { label: 'Wakatime Coding Time', labelEs: 'Tiempo de Codificación Wakatime', value: '1,423 hrs' },
-    { label: 'Steam Level', labelEs: 'Nivel de Steam', value: 'LVL 48' },
-    { label: 'RetroAchievements Points', labelEs: 'Puntos RetroAchievements', value: '12,450 pts' },
-    { label: 'Estimated Coffee Brewed', labelEs: 'Café Preparado Estimado', value: '850+ cups / tazas' },
-    { label: 'Local Server Uptime', labelEs: 'Uptime de Servidor Local', value: '99.8%' },
-    { label: 'Total Commits (2026)', labelEs: 'Commits Totales (2026)', value: '3,420+' },
+const CERTIFICATIONS = [
+    {
+        nameEn: 'EFSET English Certificate (C2 Proficient, 71/100)',
+        nameEs: 'Certificado de Inglés EFSET (C2 Proficiente, 71/100)',
+        issuer: 'EF SET · ID gvRLno',
+        year: '2024',
+    },
+    {
+        nameEn: 'AI for Programmers',
+        nameEs: 'IA para Programadores',
+        issuer: 'EducacionIT',
+        year: '2025',
+    },
+    {
+        nameEn: 'Data Analysis with Python & Foundational C#',
+        nameEs: 'Análisis de Datos con Python y C# Fundamental',
+        issuer: 'freeCodeCamp / Microsoft',
+        year: '2024',
+    },
+    {
+        nameEn: 'Liquibase Fundamentals Certification',
+        nameEs: 'Certificación en Fundamentos de Liquibase',
+        issuer: 'Liquibase',
+        year: '2023',
+    },
 ] as const;
 
 const ACHIEVEMENTS = [
     {
-        title: 'Production Shipped',
-        titleEs: 'Entregado a Producción',
-        desc: 'Deployed high-traffic APIs and database setups to AWS, Contabo, and Laravel Cloud.',
-        descEs: 'Desplegó APIs de alto tráfico y bases de datos en AWS, Contabo y Laravel Cloud.',
-        unlocked: 'Persistent',
+        title: 'BI & Data Engineering Lead',
+        titleEs: 'Líder de BI y Data Engineering',
+        desc: 'Directing multi-client ETL/ELT pipelines, SQL Server query optimization, and executive BI platforms at TBTB Global.',
+        descEs: 'Liderando pipelines ETL/ELT multi-cliente, optimización en SQL Server y plataformas ejecutivas de BI en TBTB Global.',
+        unlocked: '2026-01',
         icon: '💼',
     },
     {
-        title: 'Bizkit Starter Unlocked',
-        titleEs: 'Bizkit Starter Desbloqueado',
-        desc: 'Successfully crafted and released a Laravel workspace starter kit.',
-        descEs: 'Creó y lanzó con éxito un kit de inicio para espacios de trabajo Laravel.',
+        title: 'Laravel for Rust Production Cutover',
+        titleEs: 'Migración a Producción en Laravel for Rust',
+        desc: 'Ported notakrista.com end-to-end from PHP 8.5 to Rust, Inertia v3, React 19, WebAuthn passkeys, and 142 RBAC gates.',
+        descEs: 'Portó notakrista.com de extremo a extremo desde PHP 8.5 a Rust, Inertia v3, React 19, WebAuthn y 142 permisos RBAC.',
+        unlocked: '2026-12-04',
+        icon: '🦀',
+    },
+    {
+        title: 'Bizkit Starter Kit Author',
+        titleEs: 'Autor de Bizkit Starter Kit',
+        desc: 'Shipped an open-source Laravel workspace starter kit with FrankenPHP, team tenancy, and Pest harnesses.',
+        descEs: 'Publicó un kit de inicio open source para Laravel con FrankenPHP, multi-tenancy por equipos y suites en Pest.',
         unlocked: '2025-11-12',
         icon: '🏆',
     },
     {
-        title: 'Open Source Contributor',
-        titleEs: 'Colaborador de Código Abierto',
-        desc: 'Contributed key features to Bytebase repository during launch cycles.',
-        descEs: 'Aportó características clave al repositorio de Bytebase durante ciclos de lanzamiento.',
-        unlocked: '2025-08-05',
+        title: 'Bytebase & SQLChat Contributor',
+        titleEs: 'Colaborador en Bytebase y SQLChat',
+        desc: 'Merged upstream database schema tooling into Bytebase (v1.17.0) and Microsoft SQL Server adapter support into SQLChat.',
+        descEs: 'Integró mejoras de esquemas en Bytebase (v1.17.0) y el adaptador de conexión para Microsoft SQL Server en SQLChat.',
+        unlocked: 'Open Source',
         icon: '🏆',
     },
     {
-        title: 'Refactoring Wizard',
-        titleEs: 'Mago de la Refactorización',
-        desc: 'Successfully migrated legacy code bases into modern, testable PHP and Rust applications.',
-        descEs: 'Migró con éxito bases de código heredadas a aplicaciones PHP y Rust modernas y probables.',
-        unlocked: 'Persistent',
-        icon: '💼',
+        title: 'Warframe Spanish Localization',
+        titleEs: 'Localización al Español de Warframe',
+        desc: 'Translated over 15,000 strings with Digital Extremes for the Spanish release of Warframe.',
+        descEs: 'Tradujo más de 15,000 cadenas junto a Digital Extremes para el lanzamiento en español de Warframe.',
+        unlocked: '2013-08',
+        icon: '🎮',
     },
     {
-        title: 'Earthquake Resilience',
-        titleEs: 'Resiliencia ante Terremotos',
-        desc: 'Maintained repository commits and code execution during the Venezuela June 2026 earthquake.',
-        descEs: 'Mantuvo commits y ejecución de código durante el terremoto de Venezuela en junio de 2026.',
-        unlocked: '2026-06-25',
-        icon: '🏆',
-    },
-    {
-        title: 'Panel Architect',
-        titleEs: 'Arquitecto de Paneles',
-        desc: 'Crafted complex custom layouts, action sheets, and resources for operational dashboards.',
-        descEs: 'Diseñó layouts complejos, hojas de acción y recursos para tableros operativos.',
-        unlocked: 'Persistent',
-        icon: '💼',
+        title: 'Earthquake Recovery & Uptime',
+        titleEs: 'Recuperación Sísmica y Continuidad',
+        desc: 'Kept client pipelines online and documented structural home repairs after the June 24, 2026 Venezuela earthquake.',
+        descEs: 'Mantuvo pipelines operativos y documentó la recuperación estructural tras el sismo del 24 de junio de 2026 en Venezuela.',
+        unlocked: '2026-06-24',
+        icon: '🛠️',
     },
 ] as const;
 
-export default function Stats() {
+export default function Stats({ liveStats }: StatsProps) {
     const { language } = useBenchPreferences();
+    const stats = liveStats ?? DEFAULT_LIVE_STATS;
+
+    const businessMetrics = [
+        {
+            label: 'Systems & Operations Experience',
+            labelEs: 'Experiencia en Sistemas y Operaciones',
+            value: '10+ years / años',
+        },
+        {
+            label: 'Technical Engineering Leadership',
+            labelEs: 'Liderazgo Técnico de Ingeniería',
+            value: '6+ years / años',
+        },
+        {
+            label: 'Public GitHub Repositories',
+            labelEs: 'Repositorios Públicos en GitHub',
+            value: String(stats.githubPublicRepos),
+        },
+        {
+            label: 'Merged Public Pull Requests',
+            labelEs: 'Pull Requests Públicos Fusionados',
+            value: '118+',
+        },
+        {
+            label: 'Warframe Localized Strings',
+            labelEs: 'Cadenas Localizadas en Warframe',
+            value: '15,000+',
+        },
+        {
+            label: 'EFSET English Proficiency',
+            labelEs: 'Dominio de Inglés EFSET',
+            value: 'C2 (71/100)',
+        },
+    ];
+
+    const personalMetrics = [
+        {
+            label: 'WakaTime Tracked Hours',
+            labelEs: 'Horas Registradas en WakaTime',
+            value: stats.wakatimeTotalHours,
+        },
+        {
+            label: 'Top WakaTime Language',
+            labelEs: 'Lenguaje Principal en WakaTime',
+            value: stats.wakatimeTopLanguage,
+        },
+        {
+            label: 'WakaTime Daily Average',
+            labelEs: 'Promedio Diario en WakaTime',
+            value: stats.wakatimeDailyAverage,
+        },
+        {
+            label: 'Steam Profile Level',
+            labelEs: 'Nivel de Perfil en Steam',
+            value: `LVL ${stats.steamLevel}`,
+        },
+        {
+            label: 'GitHub Followers',
+            labelEs: 'Seguidores en GitHub',
+            value: String(stats.githubFollowers),
+        },
+        {
+            label: 'Self-Hosted Containers (Contabo)',
+            labelEs: 'Contenedores Autohospedados (Contabo)',
+            value: '30+',
+        },
+    ];
 
     return (
         <>
@@ -89,14 +204,14 @@ export default function Stats() {
                             </h1>
                             <p className="text-mono text-xs text-[var(--muted)]">
                                 {language === 'es'
-                                    ? 'Estadísticas de ingeniería, proyectos entregados y credenciales.'
-                                    : 'Engineering statistics, shipped projects, and credentials.'}
+                                    ? 'Trayectoria verificable, estudios universitarios y certificaciones.'
+                                    : 'Verifiable track record, university studies, and certifications.'}
                             </p>
                         </div>
 
                         <div className="card-bench rounded-lg p-6 flex flex-col gap-4">
                             <div className="flex flex-col gap-3.5">
-                                {BUSINESS_METRICS.map((metric) => (
+                                {businessMetrics.map((metric) => (
                                     <div
                                         key={metric.label}
                                         className="flex items-end justify-between font-mono text-xs w-full"
@@ -112,18 +227,39 @@ export default function Stats() {
 
                             <div className="border-t border-[var(--border)] pt-4 mt-2 flex flex-col gap-3">
                                 <span className="text-label text-[var(--muted)]">
-                                    {language === 'es' ? 'Educación' : 'Education'}
+                                    {language === 'es' ? 'Educación Universitaria' : 'University Studies'}
                                 </span>
-                                <div className="flex flex-col gap-1">
-                                    <div className="flex justify-between items-start font-mono text-xs text-[var(--ink)] font-bold">
-                                        <span>
-                                            {language === 'es'
-                                                ? 'Ingeniería de Sistemas'
-                                                : 'Bachelor of Systems Engineering'}
-                                        </span>
-                                        <span className="text-[var(--primary)] shrink-0">2016 - 2021</span>
-                                    </div>
-                                    <span className="text-mono text-[10px] text-[var(--muted)]">UNEFA</span>
+                                <div className="flex flex-col gap-2.5">
+                                    {EDUCATION.map((edu) => (
+                                        <div key={edu.institution} className="flex flex-col gap-0.5">
+                                            <div className="flex justify-between items-start font-mono text-xs text-[var(--ink)] font-bold gap-2">
+                                                <span>{language === 'es' ? edu.studyEs : edu.studyEn}</span>
+                                                <span className="text-[var(--primary)] shrink-0">{edu.period}</span>
+                                            </div>
+                                            <span className="text-mono text-[10px] text-[var(--muted)]">
+                                                {edu.institution}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="border-t border-[var(--border)] pt-4 flex flex-col gap-3">
+                                <span className="text-label text-[var(--muted)]">
+                                    {language === 'es' ? 'Certificaciones Clave' : 'Key Certifications'}
+                                </span>
+                                <div className="flex flex-col gap-2.5">
+                                    {CERTIFICATIONS.map((cert) => (
+                                        <div key={cert.nameEn} className="flex flex-col gap-0.5">
+                                            <div className="flex justify-between items-start font-mono text-xs text-[var(--ink)] font-bold gap-2">
+                                                <span>{language === 'es' ? cert.nameEs : cert.nameEn}</span>
+                                                <span className="text-[var(--primary)] shrink-0">{cert.year}</span>
+                                            </div>
+                                            <span className="text-mono text-[10px] text-[var(--muted)]">
+                                                {cert.issuer}
+                                            </span>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
                         </div>
@@ -131,21 +267,33 @@ export default function Stats() {
 
                     <section className="w-full lg:w-6/12 flex flex-col gap-6">
                         <div className="flex flex-col gap-2">
-                            <h2 className="text-headline text-[var(--ink)]">
-                                {language === 'es'
-                                    ? 'Tabla Casual: Métricas Personales y Pasatiempos'
-                                    : 'Casual Ladder: Personal Metrics & Hobbies'}
-                            </h2>
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                <h2 className="text-headline text-[var(--ink)]">
+                                    {language === 'es'
+                                        ? 'Tabla Casual: Telemetría en Vivo'
+                                        : 'Casual Ladder: Live Telemetry'}
+                                </h2>
+                                <span className="badge-chip bg-[var(--surface-raised)] border border-[var(--border)] text-[10px] text-[var(--accent)]">
+                                    <span className="size-2 rounded-full bg-[var(--accent)] inline-block" />
+                                    <span>
+                                        {stats.syncedAt
+                                            ? `${language === 'es' ? 'SYNC' : 'SYNCED'}: ${stats.syncedAt}`
+                                            : language === 'es'
+                                              ? 'WAKATIME · GITHUB · STEAM'
+                                              : 'WAKATIME · GITHUB · STEAM'}
+                                    </span>
+                                </span>
+                            </div>
                             <p className="text-mono text-xs text-[var(--muted)]">
                                 {language === 'es'
-                                    ? 'Estadísticas casuales y logs de juego.'
-                                    : 'Hobby metrics & activity stats.'}
+                                    ? 'Señales actualizadas desde WakaTime, GitHub y Steam junto a nuestra flota en Contabo.'
+                                    : 'Live-synced signals from WakaTime, GitHub, and Steam alongside our Contabo container fleet.'}
                             </p>
                         </div>
 
                         <div className="card-bench rounded-lg p-6 flex flex-col gap-4">
                             <div className="flex flex-col gap-3.5">
-                                {PERSONAL_METRICS.map((metric) => (
+                                {personalMetrics.map((metric) => (
                                     <div
                                         key={metric.label}
                                         className="flex items-end justify-between font-mono text-xs w-full"
@@ -169,8 +317,8 @@ export default function Stats() {
                         </h2>
                         <p className="text-mono text-xs text-[var(--muted)]">
                             {language === 'es'
-                                ? 'Hitos y medallas combinadas del banco de trabajo profesional y casual.'
-                                : 'Combined milestones and medals from the professional & casual workbench.'}
+                                ? 'Hitos reales combinados del banco de trabajo profesional y casual.'
+                                : 'Real milestones across professional engineering, open source, and life.'}
                         </p>
                     </div>
 

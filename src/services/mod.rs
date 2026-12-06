@@ -1,6 +1,7 @@
 pub mod alecaframe_import;
 pub mod alecaframe_parser;
 pub mod budget;
+pub mod live_stats;
 pub mod media_uploads;
 pub mod permissions_catalog;
 pub mod scryfall;

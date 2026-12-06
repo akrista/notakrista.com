@@ -3,6 +3,7 @@ mod import_alecaframe;
 mod inspire;
 mod post_schedules;
 mod sync_mtg_cards;
+mod sync_stats;
 mod sync_warframe_catalog;
 mod sync_yugioh_cards;
 
@@ -14,6 +15,7 @@ use crate::actions::post_schedule::post_due_schedules;
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
     schedule.command("inspire").hourly();
+    schedule.command("stats:sync").hourly();
     schedule
         .call(run_prune_expired_invitations)
         .daily()

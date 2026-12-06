@@ -12,6 +12,10 @@ interface Skill {
     descEs: string;
 }
 
+interface SkillsProps {
+    steamLevel?: number;
+}
+
 const BUSINESS_SKILLS: Skill[] = [
     {
         name: 'Data Engineering & BI',
@@ -112,8 +116,8 @@ const PERSONAL_SKILLS: Skill[] = [
         level: 88,
         type: 'Active',
         typeEs: 'Activa',
-        desc: 'Specialized in retro platformers, RPG loops, and metroidvania maps. Steam Level 48.',
-        descEs: 'Especialista en juegos de plataformas retro, bucles de RPG y mapas de metroidvanias. Nivel 48 de Steam.',
+        desc: 'Specialized in retro platformers, RPG loops, and metroidvania maps. Steam Level 50.',
+        descEs: 'Especialista en juegos de plataformas retro, bucles de RPG y mapas de metroidvanias. Nivel 50 de Steam.',
     },
     {
         name: 'Coffee Brewing (Alchemy)',
@@ -144,8 +148,17 @@ const PERSONAL_SKILLS: Skill[] = [
     },
 ];
 
-export default function Skills() {
+export default function Skills({ steamLevel = 50 }: SkillsProps) {
     const { language } = useBenchPreferences();
+    const personalSkills = PERSONAL_SKILLS.map((skill) =>
+        skill.name === 'Gaming Proficiency'
+            ? {
+                  ...skill,
+                  desc: `Specialized in retro platformers, RPG loops, and metroidvania maps. Steam Level ${steamLevel}.`,
+                  descEs: `Especialista en juegos de plataformas retro, bucles de RPG y mapas de metroidvanias. Nivel ${steamLevel} de Steam.`,
+              }
+            : skill,
+    );
 
     return (
         <>
@@ -210,7 +223,7 @@ export default function Skills() {
                             {language === 'es' ? 'Habilidades Personales (Casual)' : 'Life & Hobby Skills (Casual)'}
                         </h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-                            {PERSONAL_SKILLS.map((skill) => (
+                            {personalSkills.map((skill) => (
                                 <div key={skill.name} className="card-bench rounded-lg p-5 flex flex-col gap-4">
                                     <div className="flex justify-between items-start gap-3">
                                         <div className="flex flex-col">

@@ -24,6 +24,8 @@ interface DashboardProps {
         locales: number;
         translations: number;
         users: number;
+        queuedJobs: number;
+        failedJobs: number;
     };
 }
 
@@ -166,7 +168,7 @@ export default function Dashboard({ metrics }: DashboardProps) {
                     </div>
 
                     <div className="flex flex-col gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
-                        <h2 className="text-title text-[var(--ink)]">Localization & Access</h2>
+                        <h2 className="text-title text-[var(--ink)]">Localization, Queues & Access</h2>
                         <div className="flex flex-col divide-y divide-[var(--border)] font-mono text-xs">
                             <Link
                                 href="/admin/locales"
@@ -186,6 +188,20 @@ export default function Dashboard({ metrics }: DashboardProps) {
                                 <span>Users</span>
                                 <span className="font-bold">{metrics.users}</span>
                             </Link>
+                            <div className="flex justify-between py-2 text-[var(--muted)]">
+                                <span>Pending Queue Jobs</span>
+                                <span className="font-bold text-[var(--ink)]">{metrics.queuedJobs}</span>
+                            </div>
+                            <div className="flex justify-between py-2 text-[var(--muted)]">
+                                <span>Failed Queue Jobs</span>
+                                <span
+                                    className={`font-bold ${
+                                        metrics.failedJobs > 0 ? 'text-[var(--red)]' : 'text-[var(--accent)]'
+                                    }`}
+                                >
+                                    {metrics.failedJobs}
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

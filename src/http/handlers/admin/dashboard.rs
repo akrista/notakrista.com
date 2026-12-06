@@ -1,3 +1,4 @@
+use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
@@ -41,6 +42,8 @@ pub async fn show() -> laravel::Result<Page> {
     let locales_count = Locale::query().filter(Locale::deleted_at.is_null()).count().await?;
     let translations_count = LanguageLine::query().count().await?;
     let users_count = User::query().filter(User::deleted_at.is_null()).count().await?;
+    let queued_jobs_count = db::table("jobs").count().await.unwrap_or(0);
+    let failed_jobs_count = db::table("failed_jobs").count().await.unwrap_or(0);
 
     Ok(inertia::render(
         "admin/Dashboard",
@@ -68,6 +71,8 @@ pub async fn show() -> laravel::Result<Page> {
                 "locales": locales_count,
                 "translations": translations_count,
                 "users": users_count,
+                "queuedJobs": queued_jobs_count,
+                "failedJobs": failed_jobs_count,
             }),
         },
     ))
