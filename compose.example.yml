@@ -15,7 +15,7 @@ x-healthcheck: &default-healthcheck
 x-base: &base
     env_file:
         - .env
-    image: 'akrista/notakrista:latest'
+    image: 'ghcr.io/akrista/notakrista:latest'
     user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
     ulimits:
         nofile:
@@ -49,12 +49,6 @@ networks:
 services:
     app:
         <<: *base
-        build:
-            context: .
-            dockerfile: Dockerfile
-            args:
-                USER_ID: ${HOST_UID:-1000}
-                GROUP_ID: ${HOST_GID:-1000}
         container_name: ${STACK_NAME:-notakrista}-app
         networks:
             - proxy

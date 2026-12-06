@@ -1,10 +1,12 @@
 use laravel::auth::{Auth, Authenticated, EmailVerification, MustVerifyEmail, Passwords};
+use laravel::container::Inject;
 use laravel::hash::{self, Password};
 use laravel::inertia::{self, Inertia, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::{ValidRequest, invalid};
+use spatie_honeypot::Honeypot;
 
 use crate::http::handlers::auth::verify_argon2_hash;
 use crate::http::handlers::user_teams;
@@ -213,13 +215,14 @@ pub async fn login(
     Ok(Redirect::intended(user_teams::dashboard, team.slug))
 }
 
-pub async fn show_register(Query(query): Query<InvitationQuery>) -> laravel::Result<Page> {
+pub async fn show_register(honeypot: Inject<Honeypot>, Query(query): Query<InvitationQuery>) -> laravel::Result<Page> {
     let invitation = resolve_invitation_banner(query.invitation.as_deref()).await?;
 
     Ok(inertia::render(
         "auth/Register",
         props! {
             teamInvitation => invitation,
+            honeypot => honeypot.fields()?,
         },
     ))
 }
@@ -374,8 +377,13 @@ pub async fn verify_two_factor_challenge(
     Ok(Redirect::intended(user_teams::dashboard, team.slug))
 }
 
-pub async fn show_forgot_password() -> Page {
-    inertia::render("auth/ForgotPassword", props! {})
+pub async fn show_forgot_password(honeypot: Inject<Honeypot>) -> laravel::Result<Page> {
+    Ok(inertia::render(
+        "auth/ForgotPassword",
+        props! {
+            honeypot => honeypot.fields()?,
+        },
+    ))
 }
 
 pub async fn send_reset_link(

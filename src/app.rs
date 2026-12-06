@@ -30,6 +30,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_providers(|providers| {
             providers.add(spatie_permission::service_provider::<User, Role>());
             providers.add(spatie_csp::service_provider());
+            providers.add(spatie_honeypot::service_provider());
             providers.add(
                 spatie_health::integration::service_provider(HealthFactory(Arc::new(|| {
                     let db_probe: Arc<dyn DatabaseDiagnostics> = Arc::new(LaravelDatabase);

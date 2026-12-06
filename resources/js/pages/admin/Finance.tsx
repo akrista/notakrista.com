@@ -218,6 +218,15 @@ export default function Finance({
         'transaction-categories': 'Transaction Categories',
     };
 
+    const txExportHref = (() => {
+        const params = new URLSearchParams();
+        if (filters.month) params.set('month', filters.month);
+        if (filters.account_id) params.set('account_id', filters.account_id);
+        if (filters.direction) params.set('direction', filters.direction);
+        const qs = params.toString();
+        return qs ? `/admin/transactions/export.csv?${qs}` : '/admin/transactions/export.csv';
+    })();
+
     return (
         <>
             <Head title={`${titles[section]} · nk. studio`} />
@@ -228,13 +237,24 @@ export default function Finance({
                         <span className="text-label text-[var(--muted)]">Finance & Budget</span>
                         <h1 className="text-headline text-[var(--ink)]">{titles[section]}</h1>
                     </div>
-                    <button
-                        type="button"
-                        onClick={openCreate}
-                        className="focus-ring-signature rounded-md bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase text-[var(--primary-ink)]"
-                    >
-                        + New Record
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {section === 'transactions' && (
+                            <a
+                                href={txExportHref}
+                                download
+                                className="focus-ring-signature rounded-md border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-xs text-[var(--ink)] hover:border-[var(--primary)]"
+                            >
+                                Export CSV
+                            </a>
+                        )}
+                        <button
+                            type="button"
+                            onClick={openCreate}
+                            className="focus-ring-signature rounded-md bg-[var(--primary)] px-4 py-2 font-mono text-xs font-semibold uppercase text-[var(--primary-ink)]"
+                        >
+                            + New Record
+                        </button>
+                    </div>
                 </div>
 
                 {/* Accounts Table */}

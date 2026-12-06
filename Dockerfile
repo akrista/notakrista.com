@@ -31,6 +31,7 @@ FROM debian:bookworm-slim AS runtime
 LABEL maintainer="Jorge Thomas <info@notakrista.com>"
 LABEL org.opencontainers.image.title="notakrista"
 LABEL org.opencontainers.image.description="Laravel for Rust single-binary container for www.notakrista.com."
+LABEL org.opencontainers.image.source="https://github.com/akrista/notakrista.com"
 LABEL org.opencontainers.image.licenses="MIT"
 
 ARG USER_ID=1000

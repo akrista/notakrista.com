@@ -1,11 +1,14 @@
 import { Link, useForm } from '@inertiajs/react';
-import { type FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 
 import {
     FLUX_INPUT_CLASS,
     FLUX_PRIMARY_BTN_CLASS,
+    type HoneypotFieldsProp,
+    HoneypotInputs,
     InfoCircleIcon,
     PasswordInput,
+    withHoneypotData,
 } from '../../components/FluxPrimitives';
 import AuthCardLayout from '../../layouts/AuthCardLayout';
 
@@ -17,10 +20,12 @@ interface TeamInvitationBanner {
 
 interface RegisterProps {
     teamInvitation?: TeamInvitationBanner | null;
+    honeypot?: HoneypotFieldsProp | null;
 }
 
-export default function Register({ teamInvitation }: RegisterProps) {
-    const { data, setData, post, processing, errors } = useForm({
+export default function Register({ teamInvitation, honeypot }: RegisterProps) {
+    const [trapValue, setTrapValue] = useState('');
+    const { data, setData, transform, post, processing, errors } = useForm({
         username: '',
         firstname: '',
         lastname: '',
@@ -32,6 +37,7 @@ export default function Register({ teamInvitation }: RegisterProps) {
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
+        transform((formData) => withHoneypotData(formData, honeypot, trapValue));
         post('/register');
     };
 
@@ -59,6 +65,7 @@ export default function Register({ teamInvitation }: RegisterProps) {
             )}
 
             <form onSubmit={submit} className="flex flex-col gap-6">
+                <HoneypotInputs honeypot={honeypot} value={trapValue} onChange={setTrapValue} />
                 <div className="grid gap-2">
                     <label htmlFor="username" className="text-sm font-medium text-[var(--ink)]">
                         Username

@@ -256,6 +256,15 @@ export default function InventoryAdmin({
                         <h1 className="text-headline text-[var(--ink)]">{titles[section]}</h1>
                     </div>
                     <div className="flex flex-wrap gap-2">
+                        {section === 'items' && (
+                            <a
+                                href="/admin/items/export.csv"
+                                download
+                                className="focus-ring-signature rounded border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 font-mono text-xs text-[var(--ink)] hover:border-[var(--primary)]"
+                            >
+                                Export CSV
+                            </a>
+                        )}
                         {section === 'mtg-cards' && (
                             <button
                                 type="button"

@@ -441,3 +441,54 @@ export function InfoCircleIcon({ className = 'size-4' }: { className?: string })
         </svg>
     );
 }
+
+export interface HoneypotFieldsProp {
+    enabled: boolean;
+    name_field: string;
+    timing_field: string;
+    token: string;
+}
+
+export function HoneypotInputs({
+    honeypot,
+    value,
+    onChange,
+}: {
+    honeypot?: HoneypotFieldsProp | null;
+    value: string;
+    onChange: (value: string) => void;
+}) {
+    if (!honeypot?.enabled) {
+        return null;
+    }
+
+    return (
+        <div hidden aria-hidden="true">
+            <input
+                type="text"
+                name={honeypot.name_field}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                autoComplete="off"
+                tabIndex={-1}
+            />
+            <input type="hidden" name={honeypot.timing_field} value={honeypot.token} autoComplete="off" tabIndex={-1} />
+        </div>
+    );
+}
+
+export function withHoneypotData<T extends object>(
+    data: T,
+    honeypot: HoneypotFieldsProp | null | undefined,
+    trapValue: string,
+): T & Record<string, unknown> {
+    if (!honeypot?.enabled) {
+        return data as T & Record<string, unknown>;
+    }
+
+    return {
+        ...data,
+        [honeypot.name_field]: trapValue,
+        [honeypot.timing_field]: honeypot.token,
+    };
+}

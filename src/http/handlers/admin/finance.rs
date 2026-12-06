@@ -15,6 +15,7 @@ use crate::models::{
     Account, AccountType, BillCadence, Schedule, Transaction, TransactionCategory, TransactionDirection,
 };
 use crate::services::budget::decimal_to_f64;
+use crate::services::csv_export::csv_download_response;
 use crate::services::media_uploads::{resolve_public_media_url, store_uploaded_image};
 
 #[derive(Serialize)]
@@ -393,6 +394,89 @@ pub async fn transactions_index(Query(filters): Query<TransactionFilterQuery>) -
                 "direction": filters.direction,
             }),
         },
+    ))
+}
+
+pub async fn transactions_export_csv(Query(filters): Query<TransactionFilterQuery>) -> laravel::Result<Response> {
+    let (accounts, categories) = load_finance_lookups().await?;
+    let acc_map: HashMap<String, (String, String)> =
+        accounts.into_iter().map(|a| (a.id, (a.name, a.currency))).collect();
+    let cat_map: HashMap<String, String> = categories.into_iter().map(|c| (c.id, c.name)).collect();
+
+    let mut tx_rows = Transaction::query()
+        .filter(Transaction::deleted_at.is_null())
+        .order_by(Transaction::occurred_on.desc())
+        .get()
+        .await?;
+
+    if let Some(ref aid) = filters.account_id
+        && !aid.is_empty()
+    {
+        tx_rows.retain(|t| &t.account_id == aid);
+    }
+    if let Some(dir) = filters.direction {
+        tx_rows.retain(|t| t.direction == dir);
+    }
+    if let Some(ref ym) = filters.month
+        && !ym.is_empty()
+    {
+        tx_rows.retain(|t| t.occurred_on.to_string().starts_with(ym));
+    }
+
+    let rows: Vec<Vec<String>> = tx_rows
+        .into_iter()
+        .map(|t| {
+            let (account_name, currency) = acc_map
+                .get(&t.account_id)
+                .cloned()
+                .unwrap_or_else(|| (t.account_id.clone(), String::new()));
+            let category_name = t
+                .category_id
+                .as_ref()
+                .and_then(|cid| cat_map.get(cid).cloned())
+                .unwrap_or_default();
+            let direction = match t.direction {
+                TransactionDirection::Inflow => "inflow",
+                TransactionDirection::Outflow => "outflow",
+            };
+
+            vec![
+                t.id,
+                t.occurred_on.to_string(),
+                direction.to_owned(),
+                t.amount.with_scale(2).to_string(),
+                currency,
+                account_name,
+                category_name,
+                t.payee_name.unwrap_or_default(),
+                t.memo.unwrap_or_default(),
+                t.posted_at.map(|d| d.to_string()).unwrap_or_default(),
+                if t.is_public { "true" } else { "false" }.to_owned(),
+            ]
+        })
+        .collect();
+
+    let filename = match filters.month.as_deref().filter(|m| !m.is_empty()) {
+        Some(ym) => format!("transactions-{ym}.csv"),
+        None => "transactions.csv".to_owned(),
+    };
+
+    Ok(csv_download_response(
+        &filename,
+        &[
+            "id",
+            "occurred_on",
+            "direction",
+            "amount",
+            "currency",
+            "account",
+            "category",
+            "payee_name",
+            "memo",
+            "posted_at",
+            "is_public",
+        ],
+        &rows,
     ))
 }
 

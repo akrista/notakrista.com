@@ -17,6 +17,7 @@ use crate::models::{
     WarframeAccount, YugiohCard,
 };
 use crate::services::alecaframe_import::import_alecaframe_payload;
+use crate::services::csv_export::csv_download_response;
 use crate::services::media_uploads::{resolve_public_media_url, store_uploaded_image};
 use crate::services::scryfall::sync_mtg_cards;
 use crate::services::wfcd_catalog_sync::sync_wfcd_catalog;
@@ -280,6 +281,58 @@ pub async fn items_index() -> laravel::Result<Page> {
             independenciaCards => Vec::<IndependenciaCard>::new(),
             warframe => Option::<WarframeAccount>::None,
         },
+    ))
+}
+
+pub async fn items_export_csv() -> laravel::Result<Response> {
+    let item_lines = LanguageLine::group_map(LanguageLine::ITEMS_GROUP).await;
+    let pairs = load_item_dtos(false).await?;
+
+    let rows: Vec<Vec<String>> = pairs
+        .into_iter()
+        .map(|(item, dto)| {
+            let type_en = item.resolve_field_from_map(&item_lines, "type", "en");
+            let type_es = item.resolve_field_from_map(&item_lines, "type", "es");
+            vec![
+                item.id,
+                item.slug,
+                dto.category.map(|c| c.name).unwrap_or_default(),
+                item.rarity.as_str().to_owned(),
+                dto.loadout.unwrap_or_default(),
+                dto.equipment_slot.unwrap_or_default(),
+                item.position.to_string(),
+                dto.name,
+                dto.name_es,
+                type_en,
+                type_es,
+                dto.desc,
+                dto.desc_es,
+                dto.stats.join(" | "),
+                item.image_url.unwrap_or_default(),
+            ]
+        })
+        .collect();
+
+    Ok(csv_download_response(
+        "items.csv",
+        &[
+            "id",
+            "slug",
+            "category",
+            "rarity",
+            "loadout",
+            "equipment_slot",
+            "position",
+            "name_en",
+            "name_es",
+            "type_en",
+            "type_es",
+            "desc_en",
+            "desc_es",
+            "stats",
+            "image_url",
+        ],
+        &rows,
     ))
 }
 

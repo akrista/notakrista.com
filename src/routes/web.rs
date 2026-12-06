@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use crate::http::handlers::{
     admin, auth, character, donations, inventory, pages, user_auth, user_settings, user_teams, welcome,
 };
-use crate::http::middleware::{require_admin, require_password_confirmation};
+use crate::http::middleware::{protect_against_spam, require_admin, require_password_confirmation};
 use crate::models::User;
 
 pub fn routes(route: &mut Router) {
@@ -25,9 +25,13 @@ pub fn routes(route: &mut Router) {
         route.get("/passkeys/login/options", laravel_passkey::http::login_options::<User>);
         route.post("/passkeys/login", user_auth::passkey_login);
         route.get("/register", user_auth::show_register);
-        route.post("/register", user_auth::register);
+        route
+            .post("/register", user_auth::register)
+            .middleware(protect_against_spam);
         route.get("/forgot-password", user_auth::show_forgot_password);
-        route.post("/forgot-password", user_auth::send_reset_link);
+        route
+            .post("/forgot-password", user_auth::send_reset_link)
+            .middleware(protect_against_spam);
         route.get("/reset-password/{token}", user_auth::show_reset_password);
         route.post("/reset-password", user_auth::reset_password);
         route.get("/two-factor-challenge", user_auth::show_two_factor_challenge);
@@ -141,6 +145,10 @@ pub fn routes(route: &mut Router) {
         route.delete("/admin/accounts/{id}", admin::finance::accounts_destroy);
 
         route.get("/admin/transactions", admin::finance::transactions_index);
+        route.get(
+            "/admin/transactions/export.csv",
+            admin::finance::transactions_export_csv,
+        );
         route.post("/admin/transactions", admin::finance::transactions_store);
         route.post("/admin/transactions/{id}", admin::finance::transactions_update);
         route.post(
@@ -161,6 +169,7 @@ pub fn routes(route: &mut Router) {
         route.delete("/admin/transaction-categories/{id}", admin::finance::categories_destroy);
 
         route.get("/admin/items", admin::inventory::items_index);
+        route.get("/admin/items/export.csv", admin::inventory::items_export_csv);
         route.post("/admin/items", admin::inventory::items_store);
         route.post("/admin/items/{id}", admin::inventory::items_update);
         route.delete("/admin/items/{id}", admin::inventory::items_destroy);

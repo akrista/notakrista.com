@@ -12,18 +12,18 @@ This file tracks features from the retired PHP Laravel 13 codebase that remain i
 
 ## Deferred Filament Convenience Extras
 
-1. **Generic CSV Import and Export Modals (`Filament\Actions\ImportAction` / `ExportAction`)**
-   - Domain-specific importers and sync pipelines are already ported: Alecaframe Warframe JSON/base64 import (`POST /admin/warframe/import`), WFCD catalog sync (`POST /admin/warframe/sync-catalog`), Scryfall MTG sync (`POST /admin/mtg-cards/sync`), and YGOProDeck sync (`POST /admin/yugioh-cards/sync`).
-   - Generic CSV table export/import on `/admin/transactions` and `/admin/items` can be added as streaming CSV endpoints if needed for spreadsheet workflows.
+1. **Generic CSV Upload Modals (`Filament\Actions\ImportAction`)**
+   - Domain-specific importers, sync pipelines, and CSV exports are already ported: Alecaframe Warframe JSON/base64 import (`POST /admin/warframe/import`), WFCD catalog sync (`POST /admin/warframe/sync-catalog`), Scryfall MTG sync (`POST /admin/mtg-cards/sync`), YGOProDeck sync (`POST /admin/yugioh-cards/sync`), and filtered CSV exports on `GET /admin/transactions/export.csv` and `GET /admin/items/export.csv`.
+   - Generic arbitrary-column CSV upload modals remain deferred unless bulk spreadsheet import is needed.
 
 2. **Filament Email OTP Second Factor (`EmailAuthentication`)**
-   - Both `/settings/security` and `/admin/profile` support RFC 6238 TOTP authenticator apps (`otpauth://` QR SVG + 8 single-use recovery codes), and `/settings/security` + `/login` + `/user/confirm-password` support WebAuthn passkeys (`laravel-passkey 0.1.1`).
+   - Both `/settings/security` and `/admin/profile` support RFC 6238 TOTP authenticator apps (`otpauth://` QR SVG + 8 single-use recovery codes), and `/settings/security` + `/login` + `/user/confirm-password` support WebAuthn passkeys (`laravel-passkey 0.2`).
    - Email-delivered 6-digit login codes for `/admin/login` are omitted while TOTP and WebAuthn cover multi-factor and passwordless authentication.
 
 ## Completed Parity Milestones
 
 - Public pages (`/`, `/foundry`, `/skills`, `/stats`, `/todoticket`, `/donations`, `/character`, `/inventory`) and bilingual EN/ES `language_lines` translations.
-- Starter-kit user area (`/login`, `/register`, `/forgot-password`, `/reset-password/{token}`, `/email/verify`, `/two-factor-challenge`, `/user/confirm-password`, `/team/{current_team}/dashboard`, `/invitations/{invitation}/accept`, `/settings/{profile,security,appearance,teams}`).
+- Starter-kit user area (`/login`, `/register`, `/forgot-password`, `/reset-password/{token}`, `/email/verify`, `/two-factor-challenge`, `/user/confirm-password`, `/team/{current_team}/dashboard`, `/invitations/{invitation}/accept`, `/settings/{profile,security,appearance,teams}`), with `spatie-laravel-honeypot 0.1.2` spam protection on `/register` and `/forgot-password`.
 - WebAuthn passkeys (`laravel-passkey 0.2`) on `/login`, `/user/confirm-password`, `/settings/security`, and `/.well-known/passkey-endpoints`.
-- Spatie RBAC (`spatie-laravel-permission 0.1.3`), Spatie Health (`/admin/health`), and Spatie CSP (`spatie-laravel-csp 0.1.1`) with per-request cryptographic script nonces.
+- Spatie RBAC (`spatie-laravel-permission 0.1.3`), Spatie Health (`/admin/health`), Spatie CSP (`spatie-laravel-csp 0.1.1`) with per-request cryptographic script nonces, and RFC 4180 CSV exports for `/admin/transactions` and `/admin/items`.
 - Native `lettre` SMTP mail delivery, multipart image uploads with magic-byte MIME validation (`/storage/*`), split-screen illustrated error pages (`401`/`403`/`404`/`419`/`429`/`500`/`503`), and `/admin/{tenant}/*` `301` redirects.

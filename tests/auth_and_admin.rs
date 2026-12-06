@@ -11,6 +11,12 @@ async fn guests_are_redirected_to_admin_login_and_non_admins_receive_forbidden(
     app.get("/admin").await.assert_redirect_to("/admin/login");
     app.get("/admin/health").await.assert_redirect_to("/admin/login");
     app.get("/admin/budget").await.assert_redirect_to("/admin/login");
+    app.get("/admin/transactions/export.csv")
+        .await
+        .assert_redirect_to("/admin/login");
+    app.get("/admin/items/export.csv")
+        .await
+        .assert_redirect_to("/admin/login");
     app.get("/login")
         .await
         .assert_ok()
@@ -256,6 +262,21 @@ async fn backoffice_pages_crud_and_schedule_actions_work_end_to_end(app: Applica
 
     let after_tx = Transaction::query().count().await?;
     assert_eq!(after_tx, before_tx + 1);
+
+    let items_csv = app.get("/admin/items/export.csv").acting_as(&admin).await;
+    items_csv
+        .assert_ok()
+        .assert_header("content-type", "text/csv; charset=utf-8");
+    let items_csv_body = items_csv.text();
+    assert!(items_csv_body.starts_with("id,slug,category,rarity,loadout,equipment_slot,position,"));
+    assert!(items_csv_body.contains("ergodox-ez"));
+
+    let tx_csv = app.get("/admin/transactions/export.csv").acting_as(&admin).await;
+    tx_csv
+        .assert_ok()
+        .assert_header("content-type", "text/csv; charset=utf-8");
+    let tx_csv_body = tx_csv.text();
+    assert!(tx_csv_body.starts_with("id,occurred_on,direction,amount,currency,account,category,"));
 
     // Verify media URL normalization helper for both Filament relative paths and absolute /storage paths
     use app::services::media_uploads::resolve_public_media_url;

@@ -18,6 +18,7 @@ pub fn configure() -> ApplicationBuilder {
             ("CLARITY_PROJECT_ID", ""),
             ("FEATURE_STORE", "memory"),
             ("GOOGLE_ANALYTICS_ID", ""),
+            ("HONEYPOT_ENABLED", "false"),
             ("INERTIA_SSR", "false"),
             ("MAIL_MAILER", "log"),
             ("OTEL_SDK_DISABLED", "true"),

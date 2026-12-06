@@ -1,16 +1,28 @@
 import { Link, useForm } from '@inertiajs/react';
-import { type FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 
-import { FLUX_INPUT_CLASS, FLUX_PRIMARY_BTN_CLASS } from '../../components/FluxPrimitives';
+import {
+    FLUX_INPUT_CLASS,
+    FLUX_PRIMARY_BTN_CLASS,
+    type HoneypotFieldsProp,
+    HoneypotInputs,
+    withHoneypotData,
+} from '../../components/FluxPrimitives';
 import AuthCardLayout from '../../layouts/AuthCardLayout';
 
-export default function ForgotPassword() {
-    const { data, setData, post, processing, errors } = useForm({
+interface ForgotPasswordProps {
+    honeypot?: HoneypotFieldsProp | null;
+}
+
+export default function ForgotPassword({ honeypot }: ForgotPasswordProps) {
+    const [trapValue, setTrapValue] = useState('');
+    const { data, setData, transform, post, processing, errors } = useForm({
         email: '',
     });
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
+        transform((formData) => withHoneypotData(formData, honeypot, trapValue));
         post('/forgot-password');
     };
 
@@ -29,6 +41,7 @@ export default function ForgotPassword() {
             }
         >
             <form onSubmit={submit} className="flex flex-col gap-6">
+                <HoneypotInputs honeypot={honeypot} value={trapValue} onChange={setTrapValue} />
                 <div className="grid gap-2">
                     <label htmlFor="email" className="text-sm font-medium text-[var(--ink)]">
                         Email address
