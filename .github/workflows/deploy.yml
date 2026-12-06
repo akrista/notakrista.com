@@ -1,0 +1,72 @@
+name: deploy
+
+on:
+  push:
+    branches:
+      - laravel
+      - main
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Detect infrastructure changes
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            infra:
+              - 'Dockerfile'
+              - 'compose*.yml'
+              - 'deployment/**'
+
+      - name: Deploy to Cloud VPS via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script_stop: true
+          script: |
+            set -e
+            DEPLOY_DIR="${{ secrets.DEPLOY_PATH || '~/containers/services/notakrista' }}"
+            echo "Navigating to deploy directory: $DEPLOY_DIR"
+            cd "$DEPLOY_DIR"
+
+            echo "Pulling latest code for ${{ github.ref_name }}..."
+            git fetch origin ${{ github.ref_name }}
+            git checkout ${{ github.ref_name }}
+            git pull origin ${{ github.ref_name }}
+
+            if [ "${{ steps.filter.outputs.infra }}" = "true" ]; then
+              echo "Infrastructure/container changes detected. Rebuilding container image..."
+              docker compose build
+              docker compose up -d --remove-orphans
+            else
+              echo "Code-only change detected. Reusing running FrankenPHP container with --watch..."
+              echo "Installing dependencies and compiling frontend assets..."
+              docker compose exec -T app bun install --frozen-lockfile
+              docker compose exec -T app bun run build
+            fi
+
+            echo "Running database migrations..."
+            docker compose exec -T app php artisan migrate --force
+
+            echo "Optimizing application configuration and routes..."
+            docker compose exec -T app php artisan optimize
+
+            echo "Triggering zero-downtime worker reloads..."
+            docker compose exec -T app php artisan octane:reload
+            docker compose exec -T horizon php artisan horizon:terminate
+
+            echo "Deployment successfully completed."
