@@ -2,7 +2,7 @@ name: CI
 
 on:
     push:
-        branches: [main, master, rust, 0.x]
+        branches: [main, master]
     pull_request:
 
 permissions:
@@ -35,7 +35,7 @@ jobs:
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
             DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - uses: dtolnay/rust-toolchain@stable
               with:
@@ -58,12 +58,15 @@ jobs:
         name: Frontend
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - uses: oven-sh/setup-bun@v2
 
             - name: Install dependencies
               run: bun install --frozen-lockfile
+
+            - name: Security audit
+              run: bun audit
 
             - name: Typecheck
               run: bun run types:check
