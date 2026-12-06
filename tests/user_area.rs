@@ -119,6 +119,32 @@ async fn registration_email_verification_and_profile_access_work_end_to_end(app:
         .assert_inertia()
         .component("user/Dashboard");
 
+    // 4 additional duplicate registration attempts reach the 5/min IP limit; the 6th returns 429
+    for _ in 0..4 {
+        app.post("/register")
+            .form([
+                ("username", "dupbuilder"),
+                ("firstname", "Ada"),
+                ("lastname", "Lovelace"),
+                ("email", "ada@example.com"),
+                ("password", "SuperSecret123!"),
+                ("password_confirmation", "SuperSecret123!"),
+            ])
+            .await
+            .assert_invalid(&["email"]);
+    }
+    app.post("/register")
+        .form([
+            ("username", "dupbuilder"),
+            ("firstname", "Ada"),
+            ("lastname", "Lovelace"),
+            ("email", "ada@example.com"),
+            ("password", "SuperSecret123!"),
+            ("password_confirmation", "SuperSecret123!"),
+        ])
+        .await
+        .assert_status(429);
+
     Ok(())
 }
 
@@ -281,6 +307,31 @@ async fn password_confirmation_gate_and_password_reset_flow_work(app: Applicatio
         .form([("email", "sec@example.com"), ("password", "NewPassword456!")])
         .await
         .assert_authenticated();
+
+    // Burst attempts on POST /reset-password and POST /register hit 429 rate limits
+    let guest_app = app;
+    for _ in 0..5 {
+        guest_app
+            .post("/reset-password")
+            .form([
+                ("token", "bad-token"),
+                ("email", "missing@example.com"),
+                ("password", "AnotherSecret789!"),
+                ("password_confirmation", "AnotherSecret789!"),
+            ])
+            .await
+            .assert_invalid(&["email"]);
+    }
+    guest_app
+        .post("/reset-password")
+        .form([
+            ("token", "bad-token"),
+            ("email", "missing@example.com"),
+            ("password", "AnotherSecret789!"),
+            ("password_confirmation", "AnotherSecret789!"),
+        ])
+        .await
+        .assert_status(429);
 
     Ok(())
 }

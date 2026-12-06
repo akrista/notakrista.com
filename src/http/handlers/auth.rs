@@ -42,14 +42,7 @@ pub async fn login(auth: Auth<User>, session: Session, input: ValidRequest<Login
     let key = format!("login:{}|{}", input.login, input.request().ip());
     rate_limit::check(&key, limit).await??;
 
-    let candidates = User::query().filter(User::deleted_at.is_null()).get().await?;
-
-    let matched_user = candidates.into_iter().find(|u| {
-        u.email.eq_ignore_ascii_case(&input.login)
-            || u.username
-                .as_deref()
-                .is_some_and(|uname| uname.eq_ignore_ascii_case(&input.login))
-    });
+    let matched_user = find_active_user_by_login(&input.login).await?;
 
     let Some(mut user) = matched_user else {
         let _ = hash::make(&input.password).await;
@@ -179,4 +172,54 @@ pub(crate) fn verify_argon2_hash(plain_password: &str, phc_hash: &str) -> bool {
     Argon2::default()
         .verify_password(plain_password.as_bytes(), &parsed)
         .is_ok()
+}
+
+fn escape_like_literal(raw: &str) -> String {
+    let mut escaped = String::with_capacity(raw.len());
+    for ch in raw.chars() {
+        if matches!(ch, '\\' | '%' | '_') {
+            escaped.push('\\');
+        }
+        escaped.push(ch);
+    }
+    escaped
+}
+
+pub(crate) async fn find_active_user_by_login(login: &str) -> laravel::Result<Option<User>> {
+    let normalized = login.trim().to_lowercase();
+    if normalized.is_empty() {
+        return Ok(None);
+    }
+
+    if let Some(exact) = User::query()
+        .filter(User::deleted_at.is_null() & (User::email.eq(&normalized) | User::username.eq(&normalized)))
+        .first()
+        .await?
+    {
+        return Ok(Some(exact));
+    }
+
+    let escaped = escape_like_literal(&normalized);
+    let candidate = User::query()
+        .filter(User::deleted_at.is_null() & (User::email.like(&escaped) | User::username.like(&escaped)))
+        .first()
+        .await?;
+
+    Ok(candidate.filter(|u| {
+        u.email.eq_ignore_ascii_case(&normalized)
+            || u.username
+                .as_deref()
+                .is_some_and(|uname| uname.eq_ignore_ascii_case(&normalized))
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::escape_like_literal;
+
+    #[test]
+    fn escapes_sql_like_wildcards_and_backslashes() {
+        assert_eq!(escape_like_literal("akrista"), "akrista");
+        assert_eq!(escape_like_literal("john_doe%1\\2"), "john\\_doe\\%1\\\\2");
+    }
 }

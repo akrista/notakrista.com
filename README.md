@@ -7,7 +7,7 @@ Personal workbench, application hub, and back-of-house administration portal for
 - **Backend (`src/`)**: Rust 2024 edition (`1.99` MSRV) on `laravel-rust 0.2` (`database-postgres`, `redis`), `laravel-passkey 0.2` (WebAuthn), `spatie-laravel-permission 0.1.3` (142 RBAC permissions), `spatie-laravel-health 0.1.5` (`/admin/health`), `spatie-laravel-csp 0.1.1` (CSP nonces), `spatie-laravel-honeypot 0.1.2` (spam traps and encrypted timing tokens), `lettre` (SMTP), and `qrcode` (TOTP QR SVG).
 - **Frontend (`resources/js/`, `resources/css/`)**: React 19 + TypeScript 5.9 + Inertia v3 + Tailwind CSS v4 bundled via Vite+ (`vp`), themed with the Gruvbox OKLCH "Working Bench" design system (`PRODUCT.md`, `DESIGN.md`).
 - **Database & Cache (`database/`)**: PostgreSQL 18 (`notakrista_rust`) and Valkey (`redis://`).
-- **Containers (`compose.example.yml`, `Dockerfile`)**: Multi-mode image (`ghcr.io/akrista/notakrista:latest`) published by GitHub Actions after CI passes and running three services behind Pangolin/Traefik:
+- **Containers (`compose.example.yml`, `Dockerfile`)**: Distroless (`gcr.io/distroless/cc-debian12`, `cap_drop: [ALL]`, `read_only: true`) multi-mode image (`ghcr.io/akrista/notakrista:latest`) published by GitHub Actions after CI passes and running three services behind Pangolin/Traefik:
   - `notakrista-app`: HTTP server (`0.0.0.0:8000`, healthcheck `GET /up`)
   - `notakrista-scheduler`: Cron runner (`CONTAINER_MODE=scheduler`, `schedule:work`)
   - `notakrista-queue`: Background worker (`CONTAINER_MODE=queue`, `queue:work`)

@@ -41,6 +41,13 @@ jobs:
               with:
                   components: rustfmt, clippy
 
+            - uses: taiki-e/install-action@v2
+              with:
+                  tool: cargo-audit
+
+            - name: Security audit
+              run: cargo audit
+
             - name: Check formatting
               run: cargo fmt --check
 

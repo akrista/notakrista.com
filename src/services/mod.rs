@@ -5,6 +5,7 @@ pub mod csv_export;
 pub mod live_stats;
 pub mod media_uploads;
 pub mod permissions_catalog;
+pub mod runtime_probes;
 pub mod scryfall;
 pub mod smtp_transport;
 pub mod teams;

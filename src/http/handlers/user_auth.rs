@@ -8,7 +8,7 @@ use laravel::rate_limit::{self, Limit};
 use laravel::validation::{ValidRequest, invalid};
 use spatie_honeypot::Honeypot;
 
-use crate::http::handlers::auth::verify_argon2_hash;
+use crate::http::handlers::auth::{find_active_user_by_login, verify_argon2_hash};
 use crate::http::handlers::user_teams;
 use crate::http::middleware::PASSWORD_CONFIRMED_AT_KEY;
 use crate::models::{Team, TeamInvitation, User};
@@ -153,13 +153,7 @@ pub async fn login(
     let key = format!("user-login:{}|{}", input.email, input.request().ip());
     rate_limit::check(&key, limit).await??;
 
-    let candidates = User::query().filter(User::deleted_at.is_null()).get().await?;
-    let matched_user = candidates.into_iter().find(|u| {
-        u.email.eq_ignore_ascii_case(&input.email)
-            || u.username
-                .as_deref()
-                .is_some_and(|uname| uname.eq_ignore_ascii_case(&input.email))
-    });
+    let matched_user = find_active_user_by_login(&input.email).await?;
 
     let Some(mut user) = matched_user else {
         let _ = hash::make(&input.password).await;
@@ -231,15 +225,20 @@ pub async fn register(
     auth: Auth<User>,
     session: Session,
     verification: EmailVerification<User>,
-    Valid(form): Valid<UserRegisterForm>,
+    input: ValidRequest<UserRegisterForm>,
 ) -> laravel::Result<Redirect> {
-    let uname = form.username.trim().to_lowercase();
+    let limit = Limit::per_minute(5);
+    let key = format!("register:{}", input.request().ip());
+    rate_limit::check(&key, limit).await??;
+    rate_limit::hit(&key, limit).await?;
+
+    let uname = input.username.trim().to_lowercase();
     if uname.is_empty() {
         invalid!(username => "A username is required.");
     }
 
     if User::query()
-        .filter(User::email.eq(&form.email))
+        .filter(User::email.eq(&input.email))
         .first()
         .await?
         .is_some()
@@ -251,8 +250,8 @@ pub async fn register(
         invalid!(username => "That username is already taken.");
     }
 
-    let first = form.firstname.trim().to_string();
-    let last = form.lastname.trim().to_string();
+    let first = input.firstname.trim().to_string();
+    let last = input.lastname.trim().to_string();
     let full_name = format!("{first} {last}").trim().to_string();
 
     let mut user = create!(User {
@@ -260,8 +259,8 @@ pub async fn register(
         username: Some(uname),
         firstname: Some(first),
         lastname: Some(last),
-        email: form.email,
-        password: &form.password,
+        email: input.email.clone(),
+        password: &input.password,
         is_admin: false,
     })
     .await?;
@@ -272,7 +271,7 @@ pub async fn register(
 
     verification.send_link(&user).await?;
 
-    if let Some(code) = form.invitation.as_deref().map(str::trim).filter(|c| !c.is_empty()) {
+    if let Some(code) = input.invitation.as_deref().map(str::trim).filter(|c| !c.is_empty()) {
         return Ok(Redirect::to(format!("/invitations/{code}/accept")));
     }
 
@@ -424,17 +423,23 @@ pub async fn show_reset_password(Params(token): Params<String>, Query(query): Qu
 
 pub async fn reset_password(
     passwords: Passwords<User>,
-    Valid(form): Valid<ResetPasswordForm>,
+    input: ValidRequest<ResetPasswordForm>,
 ) -> laravel::Result<Redirect> {
+    let limit = Limit::per_minute(5);
+    let key = format!("reset-password:{}|{}", input.email, input.request().ip());
+    rate_limit::check(&key, limit).await??;
+    rate_limit::hit(&key, limit).await?;
+
     let target = User::query()
-        .filter(User::email.eq(&form.email) & User::deleted_at.is_null())
+        .filter(User::email.eq(&input.email) & User::deleted_at.is_null())
         .first()
         .await?;
     if target.is_none() {
         invalid!(email => "This password reset token is invalid.");
     }
 
-    passwords.reset(&form.email, &form.token, &form.password).await?;
+    passwords.reset(&input.email, &input.token, &input.password).await?;
+    rate_limit::clear(&key).await?;
 
     Ok(Redirect::to("/login").with("status", "Your password has been reset. You can now sign in."))
 }

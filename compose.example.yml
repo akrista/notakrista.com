@@ -23,6 +23,11 @@ x-base: &base
             hard: 65536
     security_opt:
         - no-new-privileges:true
+    cap_drop:
+        - ALL
+    read_only: true
+    tmpfs:
+        - /tmp:size=64m,mode=1777
     environment: &base-env
         APP_ENV: production
         APP_DEBUG: 'false'
@@ -54,7 +59,7 @@ services:
             - proxy
             - database
         healthcheck:
-            test: ['CMD', 'curl', '--fail', '--max-time', '5', 'http://localhost:8000/up']
+            test: ['CMD', '/usr/local/bin/notakrista-rust', '--probe-http']
             start_period: 10s
             <<: *default-healthcheck
         stop_grace_period: 25s
@@ -71,7 +76,7 @@ services:
         networks:
             - database
         healthcheck:
-            test: ['CMD-SHELL', "tr '\\0' ' ' < /proc/1/cmdline | grep -q 'schedule:work'"]
+            test: ['CMD', '/usr/local/bin/notakrista-rust', '--probe-proc', 'schedule:work']
             start_period: 10s
             <<: *default-healthcheck
         stop_grace_period: 25s
@@ -88,7 +93,7 @@ services:
         networks:
             - database
         healthcheck:
-            test: ['CMD-SHELL', "tr '\\0' ' ' < /proc/1/cmdline | grep -q 'queue:work'"]
+            test: ['CMD', '/usr/local/bin/notakrista-rust', '--probe-proc', 'queue:work']
             start_period: 10s
             <<: *default-healthcheck
         stop_grace_period: 25s

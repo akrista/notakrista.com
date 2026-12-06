@@ -24,13 +24,14 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/tmp/cargo-target \
     CARGO_TARGET_DIR=/tmp/cargo-target cargo build --release --locked \
     && cp /tmp/cargo-target/release/notakrista-rust /usr/local/bin/notakrista-rust \
-    && strip /usr/local/bin/notakrista-rust
+    && strip /usr/local/bin/notakrista-rust \
+    && mkdir -p /staging/storage/app /staging/storage/framework /staging/storage/logs
 
-FROM debian:bookworm-slim AS runtime
+FROM gcr.io/distroless/cc-debian12 AS runtime
 
 LABEL maintainer="Jorge Thomas <info@notakrista.com>"
 LABEL org.opencontainers.image.title="notakrista"
-LABEL org.opencontainers.image.description="Laravel for Rust single-binary container for www.notakrista.com."
+LABEL org.opencontainers.image.description="Laravel for Rust distroless single-binary container for www.notakrista.com."
 LABEL org.opencontainers.image.source="https://github.com/akrista/notakrista.com"
 LABEL org.opencontainers.image.licenses="MIT"
 
@@ -45,15 +46,8 @@ ENV TZ=${TZ} \
     APP_BASE_PATH=/app \
     SERVER_HOST=0.0.0.0 \
     SERVER_PORT=8000 \
-    CONTAINER_MODE=app
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl tzdata \
-    && ln -snf "/usr/share/zoneinfo/${TZ}" /etc/localtime \
-    && echo "${TZ}" > /etc/timezone \
-    && groupadd -g "${GROUP_ID}" laravel \
-    && useradd -m -u "${USER_ID}" -g "${GROUP_ID}" -s /bin/sh laravel \
-    && rm -rf /var/lib/apt/lists/*
+    CONTAINER_MODE=app \
+    AUTO_MIGRATE=true
 
 WORKDIR /app
 
@@ -61,17 +55,13 @@ COPY --from=builder /usr/local/bin/notakrista-rust /usr/local/bin/notakrista-rus
 COPY --from=assets --chown=${USER_ID}:${GROUP_ID} /app/public ./public
 COPY --chown=${USER_ID}:${GROUP_ID} resources/views ./resources/views
 COPY --chown=${USER_ID}:${GROUP_ID} lang ./lang
+COPY --from=builder --chown=${USER_ID}:${GROUP_ID} /staging/storage ./storage
 
-RUN mkdir -p storage/app storage/framework storage/logs \
-    && chown -R "${USER_ID}:${GROUP_ID}" /app \
-    && printf '#!/bin/sh\nset -eu\ncase "${CONTAINER_MODE:-app}" in\n  queue)\n    exec /usr/local/bin/notakrista-rust queue:work\n    ;;\n  scheduler)\n    exec /usr/local/bin/notakrista-rust schedule:work\n    ;;\n  *)\n    /usr/local/bin/notakrista-rust migrate --force\n    exec /usr/local/bin/notakrista-rust\n    ;;\nesac\n' > /usr/local/bin/start-container \
-    && chmod +x /usr/local/bin/start-container
-
-USER laravel
+USER ${USER_ID}:${GROUP_ID}
 
 EXPOSE 8000
 
-ENTRYPOINT ["/usr/local/bin/start-container"]
+ENTRYPOINT ["/usr/local/bin/notakrista-rust"]
 
 HEALTHCHECK --start-period=10s --interval=30s --timeout=5s --retries=3 \
-    CMD curl --fail --max-time 5 http://localhost:8000/up || exit 1
+    CMD ["/usr/local/bin/notakrista-rust", "--probe-http"]
