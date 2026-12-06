@@ -118,6 +118,8 @@ pub fn routes(route: &mut Router) {
         route.post("/admin/logout", auth::logout);
 
         route.get("/admin", admin::dashboard::show);
+        route.get("/admin/health", spatie_health::web::page);
+        route.get("/admin/health.json", spatie_health::web::json);
         route.get("/admin/new", admin::dashboard::redirect_new_team);
         route.get("/admin/budget", admin::budget::show);
         route.post("/admin/budget/post-due", admin::budget::post_due);

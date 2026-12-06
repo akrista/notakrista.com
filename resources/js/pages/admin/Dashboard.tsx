@@ -202,6 +202,10 @@ export default function Dashboard({ metrics }: DashboardProps) {
                                     {metrics.failedJobs}
                                 </span>
                             </div>
+                            <a href="/admin/health" className="flex justify-between py-2 hover:text-[var(--primary)]">
+                                <span>System Health (Spatie)</span>
+                                <span className="font-bold text-[var(--accent)]">View ↗</span>
+                            </a>
                         </div>
                     </div>
                 </div>

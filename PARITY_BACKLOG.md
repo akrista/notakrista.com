@@ -1,4 +1,4 @@
-# Parity Backlog (Retired PHP Laravel 13 vs Live Laravel for Rust 0.1)
+# Parity Backlog (Retired PHP Laravel 13 vs Live Laravel for Rust 0.2)
 
 This file tracks features from the retired PHP Laravel 13 codebase that remain intentionally deferred in the live Rust production application (`www.notakrista.com`, `master`), along with the active Rust replacements.
 
@@ -7,7 +7,7 @@ This file tracks features from the retired PHP Laravel 13 codebase that remain i
 | PHP Package / Route | Status | Current Rust Coverage | Revisit Trigger |
 | --- | --- | --- | --- |
 | `laravel/horizon` (`/horizon`) | Deferred | Background jobs run in the `notakrista-queue` container (`CONTAINER_MODE=queue`, `laravel queue:work --sleep=3 --tries=3 --timeout=90`), scheduled tasks including hourly `stats:sync` run in `notakrista-scheduler` (`CONTAINER_MODE=scheduler`, `laravel schedule:work`), and live `jobs` / `failed_jobs` counters surface on `/admin`. The `view_horizon` permission is seeded in `permissions`. | Adopt a dedicated `laravel-rust` queue dashboard crate once published if per-job retry UI is needed. |
-| `laravel/pulse` (`/pulse`) | Deferred | Health probes run on `GET /up`, structured JSON/text tracing runs via `tracing`, and `laravel-rust` supports the `opentelemetry` feature flag for OTLP metrics and traces. The `view_pulse` permission is already seeded in `permissions`. | Enable `laravel-rust = { features = ["opentelemetry"] }` and point `OTEL_EXPORTER_OTLP_ENDPOINT` at Grafana/Tempo/Prometheus when host-level APM dashboards are needed. |
+| `laravel/pulse` (`/pulse`) | Covered via `spatie-laravel-health` | Public liveness probes run on `GET /up`, and `spatie-laravel-health 0.1.5` (`/admin/health`, `/admin/health.json`) monitors PostgreSQL connectivity, DB size, disk usage, schedule heartbeats, queue heartbeats, debug mode, and environment every minute. `laravel-rust` also supports `features = ["opentelemetry"]` for external OTLP export. | Enable `features = ["opentelemetry"]` if host-level Tempo/Prometheus trace spans are needed alongside `/admin/health`. |
 | `dedoc/scramble` (`/docs/api`) | Deferred | The application exposes internal JSON endpoints (`GET /api/user`, `GET /api/version`, `GET /api/todoticket/calculate`, and `/.well-known/passkey-endpoints`) alongside Inertia web routes. | Add OpenAPI generation (`utoipa` or a `laravel-rust` OpenAPI crate) if external third-party JSON API endpoints are introduced. |
 
 ## Deferred Filament Convenience Extras
@@ -24,6 +24,6 @@ This file tracks features from the retired PHP Laravel 13 codebase that remain i
 
 - Public pages (`/`, `/foundry`, `/skills`, `/stats`, `/todoticket`, `/donations`, `/character`, `/inventory`) and bilingual EN/ES `language_lines` translations.
 - Starter-kit user area (`/login`, `/register`, `/forgot-password`, `/reset-password/{token}`, `/email/verify`, `/two-factor-challenge`, `/user/confirm-password`, `/team/{current_team}/dashboard`, `/invitations/{invitation}/accept`, `/settings/{profile,security,appearance,teams}`).
-- WebAuthn passkeys (`laravel-passkey 0.1.1`) on `/login`, `/user/confirm-password`, `/settings/security`, and `/.well-known/passkey-endpoints`.
-- Spatie RBAC (`spatie-laravel-permission 0.1.2`) with all 142 permissions (`14` models x `10` actions + `view_horizon` + `view_pulse`) migrated, seeded, and editable on `/admin/roles` and `/admin/users`.
+- WebAuthn passkeys (`laravel-passkey 0.2`) on `/login`, `/user/confirm-password`, `/settings/security`, and `/.well-known/passkey-endpoints`.
+- Spatie RBAC (`spatie-laravel-permission 0.1.3`), Spatie Health (`/admin/health`), and Spatie CSP (`spatie-laravel-csp 0.1.1`) with per-request cryptographic script nonces.
 - Native `lettre` SMTP mail delivery, multipart image uploads with magic-byte MIME validation (`/storage/*`), split-screen illustrated error pages (`401`/`403`/`404`/`419`/`429`/`500`/`503`), and `/admin/{tenant}/*` `301` redirects.

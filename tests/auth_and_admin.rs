@@ -9,6 +9,7 @@ async fn guests_are_redirected_to_admin_login_and_non_admins_receive_forbidden(
     app: Application,
 ) -> laravel::Result<()> {
     app.get("/admin").await.assert_redirect_to("/admin/login");
+    app.get("/admin/health").await.assert_redirect_to("/admin/login");
     app.get("/admin/budget").await.assert_redirect_to("/admin/login");
     app.get("/login")
         .await
@@ -72,11 +73,9 @@ async fn admin_migrated_with_php_argon2id_hash_can_sign_in_and_rehashes_to_bcryp
     app: Application,
 ) -> laravel::Result<()> {
     // Generate a valid PHC $argon2id$ string just like PHP password_hash(..., PASSWORD_ARGON2ID)
-    use argon2::password_hash::SaltString;
     use argon2::{Argon2, PasswordHasher};
-    let salt = SaltString::from_b64("c29tZXNhbHR2YWx1ZQ").expect("valid b64 salt");
     let phc = Argon2::default()
-        .hash_password(b"secret-bench-pass", &salt)
+        .hash_password(b"secret-bench-pass")
         .expect("argon2id hash")
         .to_string();
     assert!(phc.starts_with("$argon2id$"));

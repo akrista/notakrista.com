@@ -26,7 +26,7 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600">
 
-        <script type="application/ld+json">
+        <script nonce="{{ csp_nonce() }}" type="application/ld+json">
             {
                 "@context": "https://schema.org",
                 "@type": "Person",
@@ -44,7 +44,7 @@
             }
         </script>
 
-        <script>
+        <script nonce="{{ csp_nonce() }}">
             (function () {
                 try {
                     var saved = window.localStorage.getItem('theme') || 'system';
@@ -58,7 +58,7 @@
 
         {% if page.props.analytics and page.props.analytics.googleAnalyticsId %}
         <script async src="https://www.googletagmanager.com/gtag/js?id={{ page.props.analytics.googleAnalyticsId }}"></script>
-        <script>
+        <script nonce="{{ csp_nonce() }}">
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
@@ -67,7 +67,7 @@
         {% endif %}
 
         {% if page.props.analytics and page.props.analytics.clarityProjectId %}
-        <script type="text/javascript">
+        <script nonce="{{ csp_nonce() }}" type="text/javascript">
             (function(c,l,a,r,i,t,y){
                 c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
                 t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;

@@ -1,10 +1,10 @@
 # www.notakrista.com
 
-Personal workbench, application hub, and back-of-house administration portal for Jorge Thomas (`akrista`), built with **Laravel for Rust** (`laravel-rust 0.1`), **Inertia v3**, **React 19**, and **Tailwind CSS v4**.
+Personal workbench, application hub, and back-of-house administration portal for Jorge Thomas (`akrista`), built with **Laravel for Rust** (`laravel-rust 0.2`), **Inertia v3**, **React 19**, and **Tailwind CSS v4**.
 
 ## Architecture
 
-- **Backend (`src/`)**: Rust 2024 edition (`1.99` MSRV) on `laravel-rust 0.1` (`database-postgres`, `redis`, `sqs`), `laravel-passkey 0.1.1` (WebAuthn), `spatie-laravel-permission 0.1.2` (142 RBAC permissions), `lettre` (SMTP), and `qrcode` (TOTP QR SVG).
+- **Backend (`src/`)**: Rust 2024 edition (`1.99` MSRV) on `laravel-rust 0.2` (`database-postgres`, `redis`), `laravel-passkey 0.2` (WebAuthn), `spatie-laravel-permission 0.1.3` (142 RBAC permissions), `spatie-laravel-health 0.1.5` (`/admin/health`), `spatie-laravel-csp 0.1.1` (CSP nonces), `lettre` (SMTP), and `qrcode` (TOTP QR SVG).
 - **Frontend (`resources/js/`, `resources/css/`)**: React 19 + TypeScript 5.9 + Inertia v3 + Tailwind CSS v4 bundled via Vite+ (`vp`), themed with the Gruvbox OKLCH "Working Bench" design system (`PRODUCT.md`, `DESIGN.md`).
 - **Database & Cache (`database/`)**: PostgreSQL 18 (`notakrista_rust`) and Valkey (`redis://`).
 - **Containers (`compose.example.yml`, `Dockerfile`)**: Single multi-mode binary running three services behind Pangolin/Traefik:

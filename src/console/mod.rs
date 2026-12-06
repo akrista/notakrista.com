@@ -14,6 +14,7 @@ use crate::actions::post_schedule::post_due_schedules;
 
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
+    spatie_health::integration::register_schedule(schedule);
     schedule.command("inspire").hourly();
     schedule.command("stats:sync").hourly();
     schedule
