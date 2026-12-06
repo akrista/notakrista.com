@@ -1,34 +1,45 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# www.notakrista.com
 
-## About Laravel
+Personal workbench, application hub, and back-of-house administration portal for Jorge Thomas (`akrista`), built with **Laravel for Rust** (`laravel-rust 0.1`), **Inertia v3**, **React 19**, and **Tailwind CSS v4**.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Architecture
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+- **Backend (`src/`)**: Rust 2024 edition (`1.99` MSRV) on `laravel-rust 0.1` (`database-postgres`, `redis`, `sqs`), `laravel-passkey 0.1.1` (WebAuthn), `spatie-laravel-permission 0.1.2` (142 RBAC permissions), `lettre` (SMTP), and `qrcode` (TOTP QR SVG).
+- **Frontend (`resources/js/`, `resources/css/`)**: React 19 + TypeScript 5.9 + Inertia v3 + Tailwind CSS v4 bundled via Vite+ (`vp`), themed with the Gruvbox OKLCH "Working Bench" design system (`PRODUCT.md`, `DESIGN.md`).
+- **Database & Cache (`database/`)**: PostgreSQL 18 (`notakrista_rust`) and Valkey (`redis://`).
+- **Containers (`compose.example.yml`, `Dockerfile`)**: Single multi-mode binary running three services behind Pangolin/Traefik:
+  - `notakrista-app`: HTTP server (`0.0.0.0:8000`, healthcheck `GET /up`)
+  - `notakrista-scheduler`: Cron runner (`CONTAINER_MODE=scheduler`, `schedule:work`)
+  - `notakrista-queue`: Background worker (`CONTAINER_MODE=queue`, `queue:work`)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Key Surfaces
 
-## Learning Laravel
+- **Public Workbench**: `/` (`Welcome`), `/foundry`, `/skills`, `/stats`, `/todoticket` (`POST /api/todoticket/calculate`), `/donations`, `/character`, and `/inventory` in English and Spanish (`en` / `es`).
+- **User Area & Security**: `/login`, `/register`, `/forgot-password`, `/two-factor-challenge`, WebAuthn passkeys (`/.well-known/passkey-endpoints`), `/team/{current_team}/dashboard`, and `/settings/{profile,security,appearance,teams}`.
+- **Admin Back-of-House (`/admin`)**: Ledger transactions, budget categories, donation accounts, character equipment, inventory items, Warframe/MTG/Yu-Gi-Oh sync pipelines, roles, permissions, and users.
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+## Local Development & Verification
 
-## Code of Conduct
+Copy `.env.example` to `.env`, configure PostgreSQL and Valkey credentials, and install dependencies:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+bun install
+bun run dev
+```
 
-## Security Vulnerabilities
+Run type checks, lint checks, production builds, and Rust integration tests:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+bun run types:check
+bun run check
+bun run build
+cargo test
+```
+
+## Deferred Parity Items
+
+Intentional differences from the retired PHP Laravel 13 codebase are tracked in [PARITY_BACKLOG.md](PARITY_BACKLOG.md).
 
 ## License
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Released under the [MIT License](LICENSE).

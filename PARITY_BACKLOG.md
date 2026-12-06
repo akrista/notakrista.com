@@ -1,14 +1,14 @@
-# Parity Backlog (PHP Laravel 13 vs Laravel for Rust 0.1.4)
+# Parity Backlog (Retired PHP Laravel 13 vs Live Laravel for Rust 0.1)
 
-This file tracks features present in the PHP application (`www.notakrista.com`, `master`) that are intentionally deferred in the Rust port (`new.notakrista.com`, `rust`), along with the active Rust replacements.
+This file tracks features from the retired PHP Laravel 13 codebase that remain intentionally deferred in the live Rust production application (`www.notakrista.com`, `master`), along with the active Rust replacements.
 
 ## Deferred Operational Dashboards and API Docs
 
 | PHP Package / Route | Status | Current Rust Coverage | Revisit Trigger |
 | --- | --- | --- | --- |
-| `laravel/horizon` (`/horizon`) | Deferred | Background jobs run in the `notakrista-rust-queue` container (`CONTAINER_MODE=queue`, `laravel queue:work --sleep=3 --tries=3 --timeout=90`). Scheduled tasks run in `notakrista-rust-scheduler` (`CONTAINER_MODE=scheduler`, `laravel schedule:work`). The `view_horizon` permission is already seeded in `permissions`. | Add a queue metrics page under `/admin` or adopt a dedicated `laravel-rust` queue dashboard crate once published. |
+| `laravel/horizon` (`/horizon`) | Deferred | Background jobs run in the `notakrista-queue` container (`CONTAINER_MODE=queue`, `laravel queue:work --sleep=3 --tries=3 --timeout=90`). Scheduled tasks run in `notakrista-scheduler` (`CONTAINER_MODE=scheduler`, `laravel schedule:work`). The `view_horizon` permission is already seeded in `permissions`. | Add a queue metrics page under `/admin` or adopt a dedicated `laravel-rust` queue dashboard crate once published. |
 | `laravel/pulse` (`/pulse`) | Deferred | Health probes run on `GET /up`, structured JSON/text tracing runs via `tracing`, and `laravel-rust` supports the `opentelemetry` feature flag for OTLP metrics and traces. The `view_pulse` permission is already seeded in `permissions`. | Enable `laravel-rust = { features = ["opentelemetry"] }` and point `OTEL_EXPORTER_OTLP_ENDPOINT` at Grafana/Tempo/Prometheus when host-level APM dashboards are needed. |
-| `dedoc/scramble` (`/docs/api`) | Deferred | The public application exposes a single authenticated JSON endpoint (`GET /api/user`) plus Inertia web routes and `/.well-known/passkey-endpoints`. | Add OpenAPI generation (`utoipa` or a `laravel-rust` OpenAPI crate) if external JSON API endpoints are added beyond `/api/user`. |
+| `dedoc/scramble` (`/docs/api`) | Deferred | The application exposes internal JSON endpoints (`GET /api/user`, `GET /api/version`, `GET /api/todoticket/calculate`, and `/.well-known/passkey-endpoints`) alongside Inertia web routes. | Add OpenAPI generation (`utoipa` or a `laravel-rust` OpenAPI crate) if external third-party JSON API endpoints are introduced. |
 
 ## Deferred Filament Convenience Extras
 

@@ -14,6 +14,15 @@ interface Skill {
 
 const BUSINESS_SKILLS: Skill[] = [
     {
+        name: 'Data Engineering & BI',
+        nameEs: 'Ingeniería de Datos y BI',
+        level: 95,
+        type: 'Active',
+        typeEs: 'Activa',
+        desc: 'Relational schema design, automated ETL/ELT pipelines, T-SQL and PostgreSQL query tuning, Metabase, and ClicData.',
+        descEs: 'Diseño de esquemas relacionales, pipelines ETL/ELT automatizados, optimización en T-SQL y PostgreSQL, Metabase y ClicData.',
+    },
+    {
         name: 'Backend Architecture (PHP & Rust)',
         nameEs: 'Arquitectura Backend (PHP y Rust)',
         level: 95,
@@ -59,6 +68,15 @@ const BUSINESS_SKILLS: Skill[] = [
         descEs: 'Optimización del uso de índices SQL, planes de consulta, carga ansiosa y búferes clave-valor.',
     },
     {
+        name: 'Systems & DevOps Infrastructure',
+        nameEs: 'Sistemas e Infraestructura DevOps',
+        level: 90,
+        type: 'Active',
+        typeEs: 'Activa',
+        desc: 'Hardened Linux servers, Docker and Podman fleets, WireGuard/Pangolin ingress, Traefik, and CI/CD pipelines.',
+        descEs: 'Servidores Linux endurecidos, flotas en Docker y Podman, ingreso con WireGuard/Pangolin, Traefik y pipelines CI/CD.',
+    },
+    {
         name: 'Testing & Quality Assurance',
         nameEs: 'Pruebas y Control de Calidad',
         level: 85,
@@ -82,11 +100,11 @@ const PERSONAL_SKILLS: Skill[] = [
     {
         name: 'Language: English',
         nameEs: 'Idioma: Inglés',
-        level: 85,
+        level: 95,
         type: 'Passive',
         typeEs: 'Pasiva',
-        desc: 'Professional fluency (C1 level). Conversant in engineering and business domains.',
-        descEs: 'Fluidez profesional (nivel C1). Conversaciones fluidas en dominios de ingeniería y negocios.',
+        desc: 'Full professional proficiency (EFSET C2 Proficient, 71/100). Daily stakeholder and engineering communication.',
+        descEs: 'Competencia profesional completa (EFSET C2 Proficiente, 71/100). Comunicación técnica y ejecutiva diaria.',
     },
     {
         name: 'Gaming Proficiency',

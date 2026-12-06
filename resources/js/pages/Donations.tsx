@@ -58,7 +58,9 @@ const TRANSLATIONS: Record<
         title: string;
         subtitle: string;
         appeal_title: string;
+        appeal_badge: string;
         appeal_body: string;
+        appeal_log_label: string;
         vps_title: string;
         vps_body: string;
         living_title: string;
@@ -110,15 +112,17 @@ const TRANSLATIONS: Record<
     en: {
         title: 'Support my Life & Open Source',
         subtitle: 'Ongoing contributions for hosting maintenance, open-source development, and living expenses.',
-        appeal_title: 'Emergency Relief Appeal',
+        appeal_title: 'June 2026 Earthquake Recovery (Closed)',
+        appeal_badge: 'HISTORICAL LOG',
         appeal_body:
-            'Following the June 2026 earthquake in Venezuela, which severely impacted our home and workspace, I am raising support to cover structural repairs, stability, and workspace recovery costs.',
+            'Following the June 24, 2026 earthquake in Venezuela, community contributions helped cover emergency plumbing isolation and structural stabilization at home. The emergency relief campaign is now closed; thank you to everyone who stepped in. Full chronological repair logs remain archived on Rockery.',
+        appeal_log_label: 'Read recovery logs on Rockery ↗',
         vps_title: 'VPS & Server Maintenance',
         vps_body:
-            'Help keep the servers and the websites running. We have a monthly schedule for server costs (Contabo VPS).',
-        living_title: 'Living Expenses',
+            'Help keep the self-hosted services, databases, and open-source tools running on our monthly Contabo VPS infrastructure.',
+        living_title: 'Open-Source & Living Support',
         living_body:
-            'Support me with day-to-day living expenses while navigating this transition and recovering from the disaster.',
+            'Optional ongoing tips that help sustain independent open-source maintenance, technical writing, and day-to-day living expenses.',
         active_channels_title: 'Active Support Channels',
         active_channels_subtitle: 'Choose a channel that works for you. Copy details with a single click.',
         gratitude_title: 'Gratitude & Future Features',
@@ -156,7 +160,7 @@ const TRANSLATIONS: Record<
         last_3_months: 'Last 3 Months',
         contact_title: 'Get in Touch',
         contact_body:
-            'For direct inquiries or if you need to coordinate something else, reach out to me via info@notakrista.com or our other channels.',
+            'For consulting inquiries, collaborations, or direct questions, reach out via info@notakrista.com or book a 30-minute call on Cal.com.',
         fields: {
             account: 'Account Number',
             aba: 'ABA Routing',
@@ -176,15 +180,17 @@ const TRANSLATIONS: Record<
         title: 'Apoya mi Vida y Trabajo Open Source',
         subtitle:
             'Contribuciones continuas para mantenimiento de hosting, desarrollo open source y gastos de manutención.',
-        appeal_title: 'Llamado de Emergencia',
+        appeal_title: 'Recuperación del Sismo de Junio 2026 (Cerrada)',
+        appeal_badge: 'REGISTRO HISTÓRICO',
         appeal_body:
-            'Tras el terremoto de junio de 2026 en Venezuela, que afectó gravemente nuestra casa y espacio de trabajo, estoy recaudando fondos para cubrir costos de reparación estructural, estabilidad y recuperación.',
+            'Tras el sismo del 24 de junio de 2026 en Venezuela, los aportes recibidos permitieron cubrir el sellado urgente de tuberías y la estabilización estructural en casa. La campaña de emergencia ya concluyó; gracias a cada persona que tendió la mano. Las bitácoras completas de reparación siguen publicadas en Rockery.',
+        appeal_log_label: 'Leer bitácora de recuperación en Rockery ↗',
         vps_title: 'Mantenimiento de VPS y Servidores',
         vps_body:
-            'Ayuda a mantener los servidores y sitios web en funcionamiento. Tenemos un plan mensual para cubrir los costos del servidor (VPS Contabo).',
-        living_title: 'Gastos de Manutención',
+            'Ayuda a sostener los servicios autohospedados, bases de datos y herramientas de código abierto en nuestra infraestructura mensual en Contabo.',
+        living_title: 'Código Abierto y Manutención',
         living_body:
-            'Apóyame con los gastos diarios de manutención mientras navegamos esta transición y nos recuperamos del desastre.',
+            'Aportes voluntarios continuos que respaldan el mantenimiento de proyectos de código abierto, documentación técnica y gastos cotidianos.',
         active_channels_title: 'Canales de Apoyo Activos',
         active_channels_subtitle: 'Elige el canal que mejor te funcione. Copia los datos con un solo clic.',
         gratitude_title: 'Gratitud y Futuras Funciones',
@@ -223,7 +229,7 @@ const TRANSLATIONS: Record<
         last_3_months: 'Últimos 3 Meses',
         contact_title: 'Ponte en Contacto',
         contact_body:
-            'Para consultas directas o si necesitas coordinar algo más, comunícate conmigo a través de info@notakrista.com o nuestros otros canales.',
+            'Para consultas de consultoría, colaboraciones o preguntas directas, escríbeme a info@notakrista.com o agenda una llamada de 30 minutos en Cal.com.',
         fields: {
             account: 'Número de Cuenta',
             aba: 'Ruta ABA',
@@ -467,15 +473,29 @@ export default function Donations({ donationAccounts, snapshot, targetGoal }: Pr
 
                 <section className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
                     <div className="lg:col-span-7">
-                        <div className="alert-box flex flex-col gap-4 border border-[var(--red)] relative overflow-hidden bg-[var(--surface)] h-full justify-center">
-                            <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--red)]" />
-                            <div className="flex items-center gap-3">
-                                <span className="size-2.5 rounded-full bg-[var(--red)] inline-block" />
-                                <h2 className="font-mono text-xs uppercase text-[var(--red)] font-semibold tracking-wider">
-                                    {t.appeal_title}
-                                </h2>
+                        <div className="card-bench flex flex-col justify-between gap-4 border border-[var(--border)] bg-[var(--surface)] h-full">
+                            <div className="flex flex-col gap-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="size-2.5 rounded-full bg-[var(--accent)] inline-block" />
+                                        <h2 className="font-mono text-xs uppercase text-[var(--ink)] font-semibold tracking-wider">
+                                            {t.appeal_title}
+                                        </h2>
+                                    </div>
+                                    <span className="text-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                                        {t.appeal_badge}
+                                    </span>
+                                </div>
+                                <p className="text-body text-sm leading-relaxed text-[var(--muted)]">{t.appeal_body}</p>
                             </div>
-                            <p className="text-body text-sm leading-relaxed text-[var(--ink)]">{t.appeal_body}</p>
+                            <a
+                                href="https://rockery.notakrista.com"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-mono text-xs text-[var(--accent)] hover:underline focus-ring-signature rounded self-start"
+                            >
+                                {t.appeal_log_label}
+                            </a>
                         </div>
                     </div>
 
@@ -803,6 +823,14 @@ export default function Donations({ donationAccounts, snapshot, targetGoal }: Pr
                                 className="badge-chip bg-[var(--surface-raised)] hover:bg-[var(--surface)] border border-[var(--border)] text-mono text-[9px] text-[var(--accent)] transition-all focus-ring-signature"
                             >
                                 Email
+                            </a>
+                            <a
+                                href="https://cal.com/akrista/30min"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="badge-chip bg-[var(--surface-raised)] hover:bg-[var(--surface)] border border-[var(--border)] text-mono text-[9px] text-[var(--accent)] transition-all focus-ring-signature"
+                            >
+                                Cal.com ↗
                             </a>
                             <a
                                 href="https://wa.me/584142034875"

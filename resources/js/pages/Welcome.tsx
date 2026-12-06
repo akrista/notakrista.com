@@ -43,6 +43,33 @@ const DIRECTORY_CARDS = [
     },
 ] as const;
 
+const CONSULTING_SCOPES = [
+    {
+        enTitle: 'SQL / BI & Metabase Performance Audit',
+        esTitle: 'Auditoría de Rendimiento SQL / BI y Metabase',
+        enScope:
+            'Execution plan tuning, index design, ETL/ELT pipeline cleanup, and executive reporting views across SQL Server and PostgreSQL.',
+        esScope:
+            'Optimización de planes de ejecución, diseño de índices, depuración de pipelines ETL/ELT y tableros ejecutivos en SQL Server y PostgreSQL.',
+    },
+    {
+        enTitle: 'Laravel / Filament / Rust Internal Operations Portal',
+        esTitle: 'Portal Operativo Interno en Laravel / Filament / Rust',
+        enScope:
+            'Role-gated back-of-house tools, financial reconciliations, transactional schemas, and WebAuthn/TOTP authentication.',
+        esScope:
+            'Herramientas internas con control de acceso por roles, conciliaciones financieras, esquemas transaccionales y autenticación WebAuthn/TOTP.',
+    },
+    {
+        enTitle: 'Self-Hosted Docker & AI Automation Stack',
+        esTitle: 'Infraestructura Docker Autohospedada y Automatización IA',
+        enScope:
+            'Hardened Linux container deployments, WireGuard/Traefik ingress, n8n workflow runners, and MCP agent integrations.',
+        esScope:
+            'Despliegues endurecidos de contenedores en Linux, ingreso con WireGuard/Traefik, flujos en n8n e integraciones MCP para agentes.',
+    },
+] as const;
+
 const EXTRA_CHANNELS = [
     { label: 'WHATSAPP', href: 'https://wa.me/584142034875' },
     { label: 'TELEGRAM', href: 'https://t.me/Akrista' },
@@ -107,13 +134,13 @@ export default function Welcome() {
                         <div className="flex flex-col gap-4">
                             <p className="text-body text-[var(--muted)]">
                                 {language === 'es'
-                                    ? 'Desarrollo aplicaciones confiables de nivel de producción con Laravel, Rust, Livewire, Filament y Tailwind CSS, priorizando las arquitecturas limpias, el rendimiento de base de datos e interfaces intuitivas.'
-                                    : 'I build reliable, production-grade web applications with Laravel, Rust, Livewire, Filament, and Tailwind CSS, prioritizing clean architectures, database performance, and highly intuitive interfaces.'}
+                                    ? 'Lidero plataformas de ingeniería de datos y Business Intelligence mientras construyo aplicaciones web de producción con Laravel, Rust, Filament y React, cuidando el diseño relacional, el rendimiento de consultas y la infraestructura Linux en contenedores.'
+                                    : 'I lead Business Intelligence and data engineering platforms while building production web applications in Laravel, Rust, Filament, and React, focusing on relational schema design, query performance, and containerized Linux infrastructure.'}
                             </p>
                             <p className="text-body text-[var(--muted)]">
                                 {language === 'es'
-                                    ? 'Este sitio web sirve como mi banco de trabajo digital, mostrando mi labor profesional, entornos de prueba de proyectos secundarios y las actividades de la vida real que respaldan el código.'
-                                    : 'This website serves as my digital workbench, showcasing my professional work, side-project sandboxes, and the real-life activities backing up the code.'}
+                                    ? 'Este sitio funciona como mi banco de trabajo digital: reúne mis herramientas en producción, contribuciones de código abierto y las actividades cotidianas detrás de la terminal.'
+                                    : 'This site is my working bench: it houses my live tools, open-source kits, and the day-to-day life behind the terminal.'}
                             </p>
                         </div>
 
@@ -122,15 +149,28 @@ export default function Welcome() {
                                 {language === 'es' ? 'Contacto' : 'Get in Touch'}
                             </h2>
 
-                            <a
-                                href="mailto:info@notakrista.com"
-                                className="button-cta bg-[var(--primary)] text-[var(--primary-ink)] focus-ring-signature font-bold text-center py-3 w-full transition-all hover:opacity-90 flex items-center justify-center gap-2"
-                            >
-                                <svg className="size-4.5 fill-current shrink-0" viewBox="0 0 24 24">
-                                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
-                                </svg>
-                                <span>{language === 'es' ? 'ENVIAR CORREO' : 'SEND EMAIL'}</span>
-                            </a>
+                            <div className="flex flex-col gap-2.5">
+                                <a
+                                    href="mailto:info@notakrista.com"
+                                    className="button-cta bg-[var(--primary)] text-[var(--primary-ink)] focus-ring-signature font-bold text-center py-3 w-full transition-all hover:opacity-90 flex items-center justify-center gap-2"
+                                >
+                                    <svg className="size-4.5 fill-current shrink-0" viewBox="0 0 24 24">
+                                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                                    </svg>
+                                    <span>{language === 'es' ? 'ENVIAR CORREO' : 'SEND EMAIL'}</span>
+                                </a>
+
+                                <a
+                                    href="https://cal.com/akrista/30min"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="button-cta border border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--surface-raised)] focus-ring-signature font-bold text-center py-2.5 w-full transition-all flex items-center justify-center gap-2"
+                                >
+                                    <span>
+                                        {language === 'es' ? 'AGENDAR LLAMADA (30 MIN) ↗' : 'BOOK A 30-MIN CALL ↗'}
+                                    </span>
+                                </a>
+                            </div>
 
                             <div className="grid grid-cols-2 gap-3 border-t border-[var(--border)] pt-4">
                                 <a
@@ -188,27 +228,51 @@ export default function Welcome() {
                 </section>
 
                 <section className="w-full lg:w-7/12 flex flex-col gap-8">
-                    <div className="alert-box flex flex-col gap-4">
-                        <div className="flex items-center gap-3">
-                            <span className="size-2.5 rounded-full bg-[var(--red)] inline-block" />
-                            <h3 className="text-label text-[var(--red)] font-semibold">
-                                {language === 'es' ? 'Llamado de Emergencia' : 'Emergency Relief Appeal'}
-                            </h3>
+                    <div className="card-bench flex flex-col gap-4">
+                        <div className="flex flex-wrap justify-between items-baseline gap-2 border-b border-[var(--border)] pb-3">
+                            <h2 className="text-title text-[var(--ink)] font-bold">
+                                {language === 'es'
+                                    ? 'Consultoría y Sprints de Alcance Fijo'
+                                    : 'Consulting & Fixed-Scope Sprints'}
+                            </h2>
+                            <span className="text-label text-[var(--accent)]">
+                                {language === 'es' ? 'DISPONIBLE PARA Q1 2027' : 'OPEN FOR Q1 2027'}
+                            </span>
                         </div>
-                        <p className="text-body text-sm">
-                            {language === 'es'
-                                ? 'El 24 de junio de 2026, un fuerte terremoto sacudió Venezuela, afectando gravemente a mi familia y nuestra vivienda. Estoy recaudando fondos para reparaciones estructurales y gastos urgentes de recuperación.'
-                                : 'On June 24, 2026, a severe earthquake struck Venezuela, deeply affecting my family and our living situation. I am raising support to cover structural repairs and urgent recovery expenses.'}
-                        </p>
 
-                        <div>
-                            <Link
-                                href="/donations"
-                                className="button-cta border border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--surface-raised)] focus-ring-signature font-bold text-xs inline-block"
-                            >
-                                {language === 'es' ? 'Apoyar / Donar' : 'Support / Donate'}
-                            </Link>
+                        <div className="flex flex-col gap-3.5">
+                            {CONSULTING_SCOPES.map((item) => (
+                                <div key={item.enTitle} className="flex flex-col gap-1">
+                                    <h3 className="text-mono text-xs font-bold text-[var(--ink)]">
+                                        {language === 'es' ? item.esTitle : item.enTitle}
+                                    </h3>
+                                    <p className="text-body text-xs text-[var(--muted)] leading-relaxed">
+                                        {language === 'es' ? item.esScope : item.enScope}
+                                    </p>
+                                </div>
+                            ))}
                         </div>
+
+                        <p className="text-mono text-xs text-[var(--muted)] border-t border-[var(--border)] pt-3">
+                            {language === 'es'
+                                ? 'Consultas directas o alcances a medida: '
+                                : 'Direct inquiries or custom scopes: '}
+                            <a
+                                href="https://cal.com/akrista/30min"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-[var(--accent)] hover:underline focus-ring-signature rounded"
+                            >
+                                cal.com/akrista/30min ↗
+                            </a>
+                            {' · '}
+                            <a
+                                href="mailto:info@notakrista.com"
+                                className="text-[var(--accent)] hover:underline focus-ring-signature rounded"
+                            >
+                                info@notakrista.com
+                            </a>
+                        </p>
                     </div>
 
                     <div className="flex flex-col gap-6 w-full">

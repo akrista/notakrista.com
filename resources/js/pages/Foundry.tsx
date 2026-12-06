@@ -16,6 +16,17 @@ interface Project {
 
 const PROJECTS: Project[] = [
     {
+        name: 'notakrista.com',
+        nameEs: 'notakrista.com',
+        type: 'Workbench',
+        typeEs: 'Taller',
+        url: 'https://github.com/akrista/notakrista.com',
+        external: true,
+        desc: 'Full-stack personal workbench, public budget ledger, equipment inventory, and WebAuthn admin portal ported from PHP to Rust.',
+        descEs: 'Banco de trabajo personal full-stack, libro mayor público, inventario de equipamiento y portal administrativo con WebAuthn portado de PHP a Rust.',
+        tech: ['Rust', 'Laravel for Rust', 'Inertia v3', 'React 19', 'PostgreSQL'],
+    },
+    {
         name: 'todoticket calculator',
         nameEs: 'calculadora todoticket',
         type: 'Tool',
